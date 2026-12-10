@@ -1,15 +1,15 @@
 # StreetTwin · Smart Street Lighting Digital Twin
 
-توأم رقمي لثلاثة أعمدة إنارة باستخدام ESP32 وMQTT وNode-RED. مشهد Three.js يعرض النهار والليل من قراءة حساس الضوء، ويعرض سطوع كل عمود حسب قيمة PWM التي أبلغت عنها اللوحة. يظهر مؤشر الحركة من حساس PIR المشترك.
+StreetTwin models three street lamps controlled by an ESP32. The board sends sensor readings and lamp brightness over MQTT. A Three.js dashboard, also available through Node-RED, shows day or night based on the light sensor, displays motion detected by the shared PIR sensor, and lights each lamp according to its reported PWM duty cycle.
 
-في الوضع التلقائي تطفئ اللوحة الإضاءة نهارًا. ليلًا تنخفض الإضاءة إلى 25% وترتفع إلى 100% مع الحركة، وتستمر خمس ثوانٍ بعد آخر إشارة. يقدّر البرنامج توفير الطاقة من نسب السطوع وزمن التشغيل.
+In automatic mode, the lamps turn off during the day. At night, they run at 25% brightness when the street is idle and rise to 100% when the PIR detects motion. They stay at full brightness for five seconds after the last detection. The dashboard estimates energy savings from the reported duty cycles and operating time.
 
-## تشغيل المشروع على Windows
+## Run on Windows
 
-1. وصّل LDR بمقسم جهد إلى GPIO34، وخرج PIR إلى GPIO27، واللمبات إلى GPIO23 وGPIO19 وGPIO18 بالترتيب. [تفاصيل التوصيل والبناء](firmware/README.md).
-2. ابنِ الفيرموير باستخدام PlatformIO وارفعه إلى اللوحة عبر USB. من مجلد **firmware** شغّل `pio run -t upload`.
-3. ثبّت Python 3.13 مع مشغّل `py`. شغّل **Setup-WiFi.cmd** مرة واحدة واللوحة موصّلة لإنشاء شبكة المشروع الخاصة وبيانات اتصال MQTT.
-4. شغّل **Start-StreetTwin.cmd** لفتح لوحة المتابعة على <http://127.0.0.1:8765/>. بعد تثبيت Node.js وnpm، شغّل **Start-NodeRED.cmd** لعرضها من Node-RED على <http://127.0.0.1:1880/streettwin>.
-5. من **Calibrate the light sensor** التقط قراءة عند تغطية الـLDR وأخرى عند إضاءته، ثم احفظ العتبات. يستخدم النموذج مقسّم جهد بمقاومة 220Ω.
+1. Connect the light-dependent resistor (LDR) and a 220 Ω resistor as a voltage divider, with the junction wired to GPIO34. Connect the PIR output to GPIO27 and lamps 1, 2, and 3 to GPIO23, GPIO19, and GPIO18 respectively. See the [firmware wiring guide](firmware/README.md) for the full circuit.
+2. Connect the ESP32 over USB. From the `firmware` directory, run `pio run -t upload` with PlatformIO to build and upload the firmware.
+3. Install Python 3.13 with the Windows `py` launcher. With the board still connected over USB, run `Setup-WiFi.cmd` from the project root to set up the private Wi-Fi network and MQTT credentials.
+4. Run `Start-StreetTwin.cmd` to open the [local dashboard](http://127.0.0.1:8765/). To access it through Node-RED, install Node.js and npm, then run `Start-NodeRED.cmd` and open the [Node-RED dashboard](http://127.0.0.1:1880/streettwin).
+5. In **Calibrate the light sensor**, capture a dark reading with the LDR covered and a bright reading with the LDR illuminated. Review the suggested thresholds and select **Apply thresholds** to save them to the board.
 
-ملف العرض مبني مسبقًا ويعمل محليًا. يمكن تجربة **Day preview** و**Night preview** حتى عند فصل اللوحة. في وضع **Live** يتبع المشهد بيانات اللوحة. [توثيق الواجهة وإعادة بناء المشهد](ui/README.md).
+The dashboard is prebuilt and runs locally. Choose **Day preview** or **Night preview** to explore the street with the board disconnected. Choose **Live** to follow the board's readings. See the [dashboard guide](ui/README.md) for controls and rebuild instructions.
