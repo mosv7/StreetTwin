@@ -1,0 +1,6 @@
+{
+  "name": "streettwin-dashboard",
+  "private": true,
+  "scripts": { "build": "node build.cjs" },
+  "devDependencies": { "esbuild": "0.25.12", "three": "0.180.0" }
+}

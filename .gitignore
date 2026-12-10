@@ -1,0 +1,9 @@
+.runtime/
+ui/node_modules/
+.pio/
+__pycache__/
+data/
+*.dpapi
+.env
+.env.*
+*.log

@@ -1,0 +1,204 @@
+[
+  {
+    "id": "streettwin-tab",
+    "type": "tab",
+    "label": "StreetTwin",
+    "disabled": false,
+    "info": "Browser dashboard and local gateway proxy. Run the Python gateway on 127.0.0.1:8765 on the same host. Open http://127.0.0.1:1880/streettwin."
+  },
+  {
+    "id": "streettwin-dashboard",
+    "type": "http in",
+    "z": "streettwin-tab",
+    "name": "Dashboard",
+    "url": "/streettwin",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 100,
+    "wires": [
+      [
+        "streettwin-route"
+      ]
+    ]
+  },
+  {
+    "id": "streettwin-state",
+    "type": "http in",
+    "z": "streettwin-tab",
+    "name": "Live telemetry",
+    "url": "/api/state",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 155,
+    "wires": [
+      [
+        "streettwin-route"
+      ]
+    ]
+  },
+  {
+    "id": "streettwin-csv",
+    "type": "http in",
+    "z": "streettwin-tab",
+    "name": "Download CSV",
+    "url": "/api/csv",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 210,
+    "wires": [
+      [
+        "streettwin-route"
+      ]
+    ]
+  },
+  {
+    "id": "streettwin-command",
+    "type": "http in",
+    "z": "streettwin-tab",
+    "name": "Board commands",
+    "url": "/api/command",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 265,
+    "wires": [
+      [
+        "streettwin-route"
+      ]
+    ]
+  },
+  {
+    "id": "streettwin-fault",
+    "type": "http in",
+    "z": "streettwin-tab",
+    "name": "Simulated fault",
+    "url": "/api/fault",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 320,
+    "wires": [
+      [
+        "streettwin-route"
+      ]
+    ]
+  },
+  {
+    "id": "streettwin-route",
+    "type": "function",
+    "z": "streettwin-tab",
+    "name": "Build bridge request",
+    "func": "const path = msg.req.path;\nconst baseUrl = env.get('STREETTWIN_BRIDGE_URL') || 'http://127.0.0.1:8765';\nmsg.url = baseUrl.replace(/\\/$/, '') + (path === '/streettwin' ? '/' : path);\nmsg.method = msg.req.method;\nmsg.headers = {};\nif (msg.method === 'POST') {\n    msg.headers['content-type'] = msg.req.headers['content-type'] || 'application/json';\r\n    if (msg.req.headers.origin) msg.headers.origin = msg.req.headers.origin;\n} else {\n    delete msg.payload;\n}\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 380,
+    "y": 210,
+    "wires": [
+      [
+        "streettwin-call"
+      ]
+    ]
+  },
+  {
+    "id": "streettwin-call",
+    "type": "http request",
+    "z": "streettwin-tab",
+    "name": "Call local StreetTwin bridge",
+    "method": "use",
+    "ret": "bin",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": true,
+    "headers": [],
+    "x": 640,
+    "y": 210,
+    "wires": [
+      [
+        "streettwin-response-headers"
+      ]
+    ]
+  },
+  {
+    "id": "streettwin-response",
+    "type": "http response",
+    "z": "streettwin-tab",
+    "name": "Return bridge response",
+    "statusCode": "",
+    "headers": {},
+    "x": 1130,
+    "y": 210,
+    "wires": []
+  },
+  {
+    "id": "streettwin-errors",
+    "type": "catch",
+    "z": "streettwin-tab",
+    "name": "Bridge unavailable",
+    "scope": [
+      "streettwin-route",
+      "streettwin-call"
+    ],
+    "uncaught": false,
+    "x": 400,
+    "y": 345,
+    "wires": [
+      [
+        "streettwin-error-response"
+      ]
+    ]
+  },
+  {
+    "id": "streettwin-error-response",
+    "type": "function",
+    "z": "streettwin-tab",
+    "name": "Return service unavailable",
+    "func": "msg.statusCode = 503;\nmsg.headers = {'content-type': 'application/json'};\nmsg.payload = {ok: false, error: 'Start the local StreetTwin bridge on port 8765.'};\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 650,
+    "y": 345,
+    "wires": [
+      [
+        "streettwin-response"
+      ]
+    ]
+  },
+  {
+    "id": "streettwin-response-headers",
+    "type": "function",
+    "z": "streettwin-tab",
+    "name": "Keep response headers",
+    "func": "const upstream = msg.headers || {};\nmsg.headers = {};\nfor (const name of ['content-type', 'content-disposition', 'cache-control']) {\n    if (upstream[name]) msg.headers[name] = upstream[name];\n}\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 885,
+    "y": 210,
+    "wires": [
+      [
+        "streettwin-response"
+      ]
+    ]
+  }
+]
