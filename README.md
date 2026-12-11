@@ -23,3 +23,12 @@ In automatic mode, the lamps turn off during the day. At night, they run at 25% 
 5. In **Calibrate the light sensor**, capture a dark reading with the LDR covered and a bright reading with the LDR illuminated. Review the suggested thresholds and select **Apply thresholds** to save them to the board.
 
 The dashboard is prebuilt and runs locally. Choose **Day preview** or **Night preview** to explore the street with the board disconnected. Choose **Live** to follow the board's readings. See the [dashboard guide](ui/README.md) for controls and rebuild instructions.
+
+## Virtual current / fault detection extension
+
+The original firmware, wiring, network and 3D scene are unchanged. Each lamp now has a **virtual current sensor**. The expected average current is calculated from the nominal 3.3 V / 220 Ω LED model and reported PWM; the injected open circuit sets the simulated current to zero. A fault is detected on fresh telemetry if PWM > 0 and virtual current is below 20% of expected. An off lamp does not generate a false fault. Removing the injection (or switching a lamp off) clears the active alarm on the next sample. This is an educational fault model, **not physical current measurement or real lamp failure detection**. The scene and original energy estimate still represent reported PWM, not the hypothetical open circuit.
+
+- Existing hardware mode: run the original `Start-StreetTwin.cmd` and `Start-NodeRED.cmd` as before. No firmware changes or new dependencies.
+- Offline test: close any live StreetTwin window and double-click `Start-Simulation.cmd` (requires Python 3 with the Windows `py` launcher). Open http://127.0.0.1:8765/ in your browser. This mode uses an explicitly labeled virtual ESP32 and does not connect to MQTT or physical hardware. It uses only Python's standard library. Choose Night, Day, or Motion using the virtual controls. Manual brightness also works on the virtual board.
+- Test a fault: choose Night, expand **Simulate a lamp fault**, select a lamp and click Simulate. The simulated current should fall to zero; the expected current remains positive, a warning appears, and a detection event is recorded. Click Clear to restore normal operation. Try injecting a fault during Day: there should be no active warning until the lamp is commanded on.
+- The original CSV download now contains clearly labeled simulated current fields; the `data` folder also contains a separate `-faults.csv` file per session. Offline test logs are stored separately in `data/simulation`.
