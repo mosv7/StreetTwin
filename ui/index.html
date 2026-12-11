@@ -73,7 +73,10 @@ h3 { margin:0; font-size:16px }
 .lamp { position:relative }
 .lamp[data-fault=true] { border-color:var(--danger) }
 .lamp[data-fault=true] .lamp-state { color:var(--danger) }
-.lamp small, .lamp-state { font-size:13px }
+.lamp small, .lamp-state, .current-reading { font-size:13px }
+.current-reading { color:var(--muted); margin-top:6px; line-height:1.5 }
+.fault-log { max-height:180px; overflow:auto; font-size:13px; margin:8px 0; padding-left:20px }
+.fault-log li { margin:5px 0; overflow-wrap:anywhere }
 .marker { display:flex; justify-content:space-between; align-items:baseline; gap:8px }
 .marker strong { font:normal 32px/1.15 Georgia,serif; font-variant-numeric:tabular-nums }
 .duty-meter { height:4px; margin:12px 0 8px; border-radius:6px; background:var(--pale); overflow:hidden }
@@ -121,29 +124,177 @@ footer { border-top:1px solid var(--line); padding:14px 0 26px; font-size:14px }
   .readings div { padding-inline:8px }
 }
 @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto } }
+/* Light dashboard theme. The 3D scene, lighting and viewport remain unchanged. */
+:root{--paper:#fff;--panel:#fff;--ink:#19263e;--muted:#5c6b80;--line:#e0e7f0;--deep:#087f89;--pale:#edf3f8;--danger:#c03549;--amber:#ad6514}
+body{font:14px/1.5 'Segoe UI',system-ui,sans-serif}.top{box-shadow:0 3px 18px #263c6310}.top .shell{min-height:68px}.brand{letter-spacing:-.035em}.brand-icon{background:#e0f5f4;color:#087f89}nav a{border-radius:9px;min-height:38px}nav a:hover{background:#eaf8f8;color:#087f89;text-decoration:none}.status{background:#fff4e1;color:#9a6010}.status[data-live=true]{background:#e4f8ed;color:#197149}main{padding-block:27px 36px}.heading{margin-bottom:18px}h1{font:750 clamp(29px,3.6vw,44px)/1.13 'Segoe UI',system-ui,sans-serif;letter-spacing:-.045em}h2{font-size:17px;letter-spacing:-.015em;font-weight:700}h3{font-size:15px}.sub{margin-top:6px}.export{border-color:#cce8eb;color:#087f89;background:#effafa}button,select,input[type=number]{min-height:38px;border-radius:9px}button.secondary{background:#fff;color:#354760}button:hover:not(:disabled),.export:hover{box-shadow:inset 0 0 0 2px #54b4bc}:focus-visible{outline-color:#218dc5}
+.hero{background:#fff;color:var(--ink);border-color:var(--line);border-radius:17px;box-shadow:0 5px 20px #263c6310}.scene-bar{background:#f3f9fb}.scene-bar h2{color:#087f89}.map-state{color:#52637b;font-weight:650}.scene-footer small,.environment label{color:var(--muted)}.scene-footer .camera button{border-color:#dbe5ef}
+.signal-grid,.lamp-grid{gap:14px}.signal-grid>div,.lamp{padding:15px 17px;border-radius:13px;box-shadow:0 3px 12px #263c630a}.signal-grid>div:nth-child(1){background:#eef7ff;border-color:#dcecff;--accent:#187cce}.signal-grid>div:nth-child(2){background:#eaf9f2;border-color:#d5f2e4;--accent:#16845a}.signal-grid>div:nth-child(3){background:#fff5e5;border-color:#f8e9cd;--accent:#b16a12}.signal-grid dt{font-weight:650;color:var(--accent);display:flex;align-items:center;gap:8px}.signal-grid dd{font-size:22px;color:var(--ink);font-weight:750;margin-top:5px}.signal-grid dt::before{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:8px;background:#ffffffb8;font-size:17px}.signal-grid>div:nth-child(1) dt::before{content:'☀'}.signal-grid>div:nth-child(2) dt::before{content:'↝'}.signal-grid>div:nth-child(3) dt::before{content:'◈'}
+.lamp:nth-child(1){--lamp:#0d9488;--tint:#ebfaf7}.lamp:nth-child(2){--lamp:#2488d8;--tint:#edf6ff}.lamp:nth-child(3){--lamp:#e66e76;--tint:#fff1f2}.lamp{border-top:3px solid var(--lamp);background:linear-gradient(125deg,var(--tint),#fff 72%)}.lamp h3{color:var(--lamp)}.lamp[data-fault=true]{border-color:#d74a5c;background:#fff1f3}.marker strong{font:750 31px/1.15 'Segoe UI',system-ui,sans-serif;letter-spacing:-.035em}.duty-meter{height:7px;background:#e6edf5}.duty-meter::before{background:var(--lamp);border-radius:7px}.lamp[data-fault=true] .duty-meter::before{background:#d74a5c}
+.layout{gap:16px}.panel{border-radius:15px;box-shadow:0 4px 17px #263c630b}.panel-head{border-bottom:1px solid var(--line)}.panel[aria-labelledby='trend-title']{border-top:3px solid #2488d8}.panel[aria-labelledby='current-title'],.panel[aria-labelledby='controls-title']{border-top:3px solid #8862d5}.panel[aria-labelledby='fault-log-title']{border-top:3px solid #e66e76}.panel[aria-labelledby='energy-title']{border-top:3px solid #0d9488}.panel[aria-labelledby='estimate-title']{border-top:3px solid #e7a542}#trend-title{color:#187cce}#current-title,#controls-title{color:#7449c4}#fault-log-title{color:#c03549}#energy-title{color:#087f89}#estimate-title{color:#ad6514}.controls .body{padding-top:14px}.controls button:not(.secondary){background:#7954c7;border-color:#7954c7}.controls input[type=range]{accent-color:#7954c7}.readings{border-block:0;padding:10px 12px 0;gap:8px}.readings div{border:0;border-radius:10px;background:#edf9f7;padding:12px}.readings div:nth-child(2){background:#eef5ff}.readings div:nth-child(3){background:#eef9ed}.readings dd{font-size:clamp(15px,1.6vw,21px);color:#17243a}.readings div:nth-child(3) dd{color:#14724d}.trend canvas{margin-top:8px}.fault-log li{border-bottom:1px solid #f0e4e8;padding:5px 0}.alarm{color:#a9273c;border-color:#f0bcc5;background:#fff0f3}#simulation-banner{background:#fff7e7;border-color:#f0dca8;color:#94620f}
+@media(max-width:600px){.signal-grid,.lamp-grid{gap:6px}.signal-grid>div,.lamp{padding:9px}.signal-grid dd{font-size:16px}.signal-grid dt{gap:4px;font-size:11px}.signal-grid dt::before{width:20px;height:20px;font-size:14px}.marker strong{font-size:24px}.readings{padding:8px;gap:5px}.readings div{padding:8px}}
+
+
+/* Refined light theme: SVG icons, visual hierarchy and spacing only. */
+:root{--icon-sun:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%224%22%2F%3E%3Cpath%20d%3D%22M12%202v2m0%2016v2M2%2012h2m16%200h2M4.93%204.93l1.42%201.42m11.3%2011.3%201.42%201.42m0-14.14-1.42%201.42M6.35%2017.65l-1.42%201.42%22%2F%3E%3C%2Fsvg%3E");--icon-motion:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%224%22%20r%3D%222%22%2F%3E%3Cpath%20d%3D%22m12%2022%202-7-4-3%202-5%204%204h4M10%2012l-3%204H3m2-9h4l3-1m-2%206%201%204-4%206%22%2F%3E%3C%2Fsvg%3E");--icon-sliders:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%207h5m4%200h7M4%2017h10m4%200h2%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%227%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2217%22%20r%3D%222%22%2F%3E%3C%2Fsvg%3E");--icon-lamp:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%2022h8m-4%200V6a4%204%200%200%201%204-4h4a3%203%200%200%201%203%203v2h-7m1%203-1%202m4-2v3m3-3%201%202%22%2F%3E%3C%2Fsvg%3E");--icon-grid:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%227%22%20height%3D%227%22%20rx%3D%221.5%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%223%22%20width%3D%227%22%20height%3D%227%22%20rx%3D%221.5%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%2214%22%20width%3D%227%22%20height%3D%227%22%20rx%3D%221.5%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%227%22%20height%3D%227%22%20rx%3D%221.5%22%2F%3E%3C%2Fsvg%3E");--icon-bolt:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m13%202-9%2012h7l-1%208%2010-12h-7l1-8Z%22%2F%3E%3C%2Fsvg%3E");--icon-cube:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m12%202%209%205v10l-9%205-9-5V7l9-5Zm0%2010%209-5M12%2012%203%207m9%205v10%22%2F%3E%3C%2Fsvg%3E");--icon-chart:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%203v18h18M6%2015l4-5%204%203%206-8%22%2F%3E%3C%2Fsvg%3E");--icon-pulse:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%2012h5l3-8%204%2016%203-8h5%22%2F%3E%3C%2Fsvg%3E");--icon-history:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%203h9l3%203v15H4V3h4Zm8%200v4h4M8%2011h8m-8%204h8m-8%203h5%22%2F%3E%3C%2Fsvg%3E");--icon-leaf:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%204c-12%200-16%204-16%2011a5%205%200%200%200%205%205c7%200%2011-5%2011-16ZM4%2021l10-10%22%2F%3E%3C%2Fsvg%3E");--icon-download:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203v12m-5-5%205%205%205-5M4%2016v4h16v-4%22%2F%3E%3C%2Fsvg%3E");--icon-warning:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m12%203%2010%2018H2L12%203Zm0%206v5m0%203v.5%22%2F%3E%3C%2Fsvg%3E");--icon-reset:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2012a9%209%200%201%201%202.6%206.4M3%204v8h8%22%2F%3E%3C%2Fsvg%3E");--icon-arrow-left:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m12%205-7%207%207%207M5%2012h15%22%2F%3E%3C%2Fsvg%3E");--icon-arrow-right:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m12%205%207%207-7%207M19%2012H4%22%2F%3E%3C%2Fsvg%3E");}
+
+/* Shared crisp, locally rendered icons: no icon fonts or network dependencies. */
+nav a, .export, .scene-bar h2, #lamps-title, .marker h3, .panel h2, .signal-grid dt, .readings dt {display:flex;align-items:center;gap:9px}
+nav a::before,.export::before,.scene-bar h2::before,#lamps-title::before,.marker h3::before,.panel h2::before,.signal-grid dt::before,.readings dt::before,#scene-reset::before {content:"";display:inline-block;flex:0 0 auto;width:21px;height:21px;background:currentColor;border-radius:0;mask:var(--symbol) center/contain no-repeat;-webkit-mask:var(--symbol) center/contain no-repeat}
+nav a:nth-child(1){--symbol:var(--icon-grid)}nav a:nth-child(2){--symbol:var(--icon-sliders)}nav a:nth-child(3){--symbol:var(--icon-bolt)}
+nav{gap:6px;padding:4px;background:#f5f8fb;border:1px solid #e4ebf2;border-radius:12px}
+nav a{padding:8px 13px;min-height:40px;gap:7px;color:#3e5068}nav a::before{width:18px;height:18px}nav a:hover,nav a:focus-visible{background:#e1f3f5;color:#086d78;text-decoration:none}
+.export{--symbol:var(--icon-download);color:#076d78;background:#effafa;border-color:#cce8eb}.export::before{width:18px;height:18px}
+.scene-bar h2{--symbol:var(--icon-cube);color:#086b77}#lamps-title{--symbol:var(--icon-lamp);color:#25354c}
+.signal-grid>div:nth-child(1) dt{--symbol:var(--icon-sun);color:#1466ad}.signal-grid>div:nth-child(2) dt{--symbol:var(--icon-motion);color:#14734b}.signal-grid>div:nth-child(3) dt{--symbol:var(--icon-sliders);color:#92590d}
+.signal-grid dt{gap:11px;font-size:13px}.signal-grid dt::before{width:25px;height:25px;display:block;background:currentColor}.signal-grid>div{position:relative;padding:17px 19px}.signal-grid dd{margin-left:36px;margin-top:5px;font-size:24px}
+.marker h3{--symbol:var(--icon-lamp);gap:7px}.marker h3::before{width:20px;height:20px}.marker small{display:block;margin:4px 0 0 27px}.lamp:nth-child(1){--lamp:#087f76}.lamp:nth-child(2){--lamp:#1878c7}.lamp:nth-child(3){--lamp:#c84859}.lamp{padding:18px 19px}.lamp h3{font-size:15px}.marker{align-items:center}.marker strong{font-size:33px;color:#19263e}.lamp-state{font-weight:650;color:#34465f}.current-reading{color:#44566c}.duty-meter{height:8px;margin:13px 0 9px}
+#trend-title{--symbol:var(--icon-chart);color:#1466ad}#controls-title{--symbol:var(--icon-sliders);color:#6841b5}#current-title{--symbol:var(--icon-pulse);color:#6841b5}#fault-log-title{--symbol:var(--icon-history);color:#b82c44}#energy-title{--symbol:var(--icon-bolt);color:#076d78}#estimate-title{--symbol:var(--icon-leaf);color:#92590d}
+.panel h2{font-size:17px;line-height:1.3}.panel h2::before{width:22px;height:22px}.panel .line>small,.panel-head>small{font-size:11px;text-align:right;color:#4d6077}.panel-head{background:#f8fafc;padding:16px 18px}.panel[aria-labelledby='controls-title'] .panel-head{background:#f7f3ff}.panel[aria-labelledby='energy-title'] .panel-head{background:#effaf7}.panel[aria-labelledby='estimate-title'] .panel-head{background:#fff8ed}
+.panel{box-shadow:0 4px 15px #263c630d}.panel .body{padding:17px 18px}.panel.controls .body{padding-top:15px}.panel .trend>.line{padding-bottom:10px;border-bottom:1px solid #e7edf4}.trend canvas{margin-top:12px}.trend p{line-height:1.6}.panel[aria-labelledby='fault-log-title'] .body>h2{margin-bottom:9px}.fault-log li{padding:8px 0}.fault-log li::marker{color:#ad3446;font-weight:700}
+.readings dt{gap:5px;font-weight:650;color:#344b63}.readings dt::before{width:17px;height:17px}.readings div:nth-child(1) dt{--symbol:var(--icon-bolt);color:#08776f}.readings div:nth-child(2) dt{--symbol:var(--icon-chart);color:#1466ad}.readings div:nth-child(3) dt{--symbol:var(--icon-leaf);color:#197344}.readings div{padding:12px 10px}.readings dd{font-size:clamp(14px,1.45vw,20px);overflow-wrap:anywhere}
+#scene-reset{--symbol:var(--icon-reset);display:inline-flex;align-items:center;gap:7px}#scene-reset::before{width:17px;height:17px}.camera button{font-size:14px}.camera button:hover:not(:disabled),button.secondary:hover:not(:disabled){background:#f2f7fb}.alarm{font-weight:600}#simulation-banner{font-weight:600}.sub,.muted,small{color:#53647b}.controls .actions button{font-size:13px}.fields input:focus,select:focus{border-color:#78a8cb}
+@media(min-width:801px){.layout{gap:18px;grid-template-columns:minmax(0,1.48fr) minmax(300px,1fr)}.layout>.panel:has(.trend){align-self:stretch;display:flex;flex-direction:column}.layout>.panel:has(.trend)>.trend{flex:1;display:flex;flex-direction:column}.layout>.panel:has(.trend) canvas{flex:1;min-height:156px;height:200px}.layout>.panel:has(.trend) .trend p:first-of-type{margin-top:8px}}
+@media(max-width:800px){.top .shell{gap:10px;flex-wrap:wrap;padding-block:9px}.top nav{order:3;width:100%;justify-content:center}.top .status{margin-left:auto}.signal-grid dd{font-size:20px}}
+@media(max-width:600px){nav{display:flex}nav a{font-size:12px;padding:6px 8px;gap:5px}nav a::before{width:15px;height:15px}.signal-grid>div,.lamp{padding:10px}.signal-grid dt{display:block;font-size:11px}.signal-grid dt::before{width:22px;height:22px;display:block;margin-bottom:5px}.signal-grid dd{font-size:16px;margin-left:0}.marker h3{font-size:13px;gap:4px}.marker h3::before{width:16px;height:16px}.marker small{margin-left:0}.marker strong{font-size:24px}.panel h2{font-size:16px;gap:6px}.panel h2::before{width:19px;height:19px}.readings dt{display:block;font-size:11px}.readings dt::before{display:block;margin-bottom:4px}.readings div{padding:8px}.layout>.panel:has(.trend) canvas{height:156px}}
+
+
+/* Independent columns prevent tall controls from creating empty rows. */
+.dashboard-stack{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(300px,1fr);gap:18px;align-items:start}
+.dashboard-column{display:flex;flex-direction:column;gap:18px;min-width:0}
+.dashboard-stack .trend canvas{height:210px;min-height:0;flex:none}
+.dashboard-stack .trend p{margin-top:5px}
+.dashboard-stack .panel[aria-labelledby="current-title"] .trend canvas{height:210px}
+.dashboard-stack .panel[aria-labelledby="fault-log-title"] .fault-log{max-height:200px;overflow-y:auto}
+.layout.panels.energy-row{align-items:stretch}
+@media(max-width:800px){.dashboard-stack{grid-template-columns:1fr}.dashboard-stack .trend canvas,.dashboard-stack .panel[aria-labelledby="current-title"] .trend canvas{height:170px}}
+
+
+/* Refined brand and readable charts. The street renderer is unchanged. */
+.brand-icon{width:44px;height:44px;padding:6px;border:1px solid #c9ebe8;border-radius:12px;background:#edfafa}.brand-accent{color:#087f89}
+.chart-legend{display:flex;flex-wrap:wrap;gap:7px 15px;align-items:center;margin-top:7px;font-size:12px!important}.chart-legend span{display:inline-flex;align-items:center;gap:6px}.chart-legend i{width:23px;display:inline-block;border-top:3px solid #087f76}.chart-legend span:nth-child(2) i{border-top:3px dashed #176fc0}.chart-legend span:nth-child(3) i{border-top:3px dotted #c84859}.chart-note{font-size:12px;color:#53647b}.trend canvas{min-height:170px}
+
+
+/* Compact single-page dashboard: each column flows independently. */
+.dashboard-stack{gap:16px;align-items:start}.dashboard-column{gap:16px}
+.dashboard-column>.panel{flex:none;min-height:0;height:auto;align-self:auto}
+.dashboard-stack .trend canvas,.dashboard-stack .panel[aria-labelledby="current-title"] .trend canvas{height:clamp(160px,15vw,215px);min-height:0}
+.dashboard-stack .panel .body{padding:14px 16px}.dashboard-stack .panel-head{padding:13px 16px}
+.dashboard-stack .panel .trend>.line{padding-bottom:8px}.trend canvas{margin-top:8px}.chart-legend{margin-top:4px!important}.trend p{line-height:1.5}
+.signal-grid{gap:14px;margin:14px 0 20px;align-items:stretch}
+.signal-grid>.signal-tile{display:grid;grid-template-columns:46px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:12px;row-gap:1px;padding:13px 16px;min-height:0;align-items:center;position:relative}
+.signal-tile dt{display:contents;font-size:13px;font-weight:650;line-height:1.25}
+.signal-tile dt::before{grid-column:1;grid-row:1/4;width:26px;height:26px;justify-self:center;align-self:center;margin:0;background:currentColor}
+.signal-tile::after{content:'';position:absolute;left:16px;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:13px;background:currentColor;opacity:.075;pointer-events:none}
+.signal-grid .signal-tile dd{grid-column:2;grid-row:2;margin:0;font-size:clamp(17px,2vw,25px);line-height:1.15;color:var(--ink);font-weight:750}
+.signal-detail{grid-column:2;grid-row:3;margin:2px 0 0;font-size:11px;color:#53647b;line-height:1.3}
+.signal-tile[data-active=true] dd{color:#14734b}.signal-tile[data-mode=manual] dd{color:#6940b5}.signal-tile[data-mode=auto] dd{color:#08776f}
+.signal-tile:nth-child(1){color:#1466ad}.signal-tile:nth-child(2){color:#14734b}.signal-tile:nth-child(3){color:#92590d}
+.export{background:#15803d;border-color:#15803d;color:#fff;box-shadow:0 3px 8px #15803d22;transition:background .15s,box-shadow .15s}.export:hover{background:#116b34;box-shadow:0 4px 10px #15803d30}.export[aria-disabled=true]{opacity:.55;pointer-events:none;box-shadow:none}
+button:disabled{opacity:1!important;color:#7c8797!important;background:#f1f4f7!important;border-color:#e0e5ec!important;box-shadow:none!important;cursor:not-allowed!important}
+button:not(:disabled):active,.export:active{transform:translateY(1px)}
+.mode-actions{display:grid;grid-template-columns:1fr 1fr}.mode-actions button{min-height:42px}
+.mode-actions #set-brightness:not(:disabled){background:#7050b9;border-color:#7050b9;color:white}
+.mode-actions #auto:not(:disabled){color:#08776f;background:#e8f8f2;border-color:#a9dfce}
+.mode-feedback{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:8px;margin-top:9px;font-size:12px;font-weight:650;color:#64748b;background:#f1f4f7}
+.mode-dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.mode-feedback[data-mode=auto]{color:#08776f;background:#e8f8f2}.mode-feedback[data-mode=manual]{color:#6940b5;background:#f0ebff}
+#simulation-controls{padding-top:10px;margin-top:9px;border-top:1px solid var(--line)}
+[data-sim][aria-pressed=true]:not(:disabled){background:#e6f6f2;color:#08776f;border-color:#93d5c3;box-shadow:inset 0 0 0 1px #93d5c3}
+#inject-fault:not(:disabled){background:#fff1f2;color:#b4233f;border-color:#efbdc7}#clear-fault:not(:disabled){background:#eef9f3;color:#197344;border-color:#b3e1c5}
+.controls details summary{padding:9px 0}.controls .fields{margin:6px 0 8px}.controls form+form,.controls form+details{margin-top:12px;padding-top:12px}
+.dashboard-stack .readings{margin:0 12px;gap:8px}.dashboard-stack .readings div{padding:10px}.dashboard-stack .readings dd{font-size:clamp(15px,1.65vw,22px)}
+.dashboard-stack [aria-labelledby="energy-title"] .body{padding-top:10px;padding-bottom:14px}.dashboard-stack [aria-labelledby="estimate-title"] .body{padding-top:12px;padding-bottom:14px}
+.fault-log{padding-left:20px}.fault-log li{padding:6px 0}.fault-log li:only-child{margin-block:2px}
+/* Accessible custom select menus preserve native select values and events. */
+select.enhanced-native{display:none!important}.select-trigger{display:inline-flex;gap:9px;align-items:center;justify-content:space-between;min-width:0;min-height:40px;max-width:100%;padding:8px 11px;border:1px solid #cfdbe8;border-radius:9px;background:#fff;color:#283e57;font-weight:600;font-size:13px;text-align:left;box-shadow:0 1px 3px #2035500b;cursor:pointer}
+.select-trigger .select-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.select-trigger::after{content:'';width:8px;height:8px;border-right:2px solid #62758c;border-bottom:2px solid #62758c;transform:rotate(45deg) translateY(-2px);flex:none;margin:0 3px 2px 8px}.select-trigger[aria-expanded=true]::after{transform:rotate(225deg) translateY(-2px)}
+.select-trigger:hover:not(:disabled),.select-trigger[aria-expanded=true]{border-color:#77b5c0;background:#f6fbfc;box-shadow:0 0 0 3px #087f8910;color:#08717a}.select-trigger:focus-visible,.select-option:focus-visible{outline:2px solid #087f89;outline-offset:2px}
+.select-popup{position:fixed;z-index:9999;display:flex;flex-direction:column;gap:3px;padding:5px;border:1px solid #d6e2ed;border-radius:11px;background:#fff;box-shadow:0 9px 28px #19263e25;overflow-y:auto;max-height:260px}.select-popup[hidden]{display:none}
+.select-option{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;min-height:39px;padding:8px 11px;font-size:13px;font-weight:600;background:white;color:#334760;border:0;border-radius:7px}.select-option:hover:not(:disabled),.select-option:focus{background:#f0f6fa;color:#086d78;box-shadow:none}.select-option[aria-selected=true]{background:#e5f5f4;color:#08776f}.select-option[aria-selected=true]::after{content:'✓';font-weight:800;font-size:15px;color:#08776f}
+.environment .select-trigger{min-width:140px}.controls #lamp-select+.select-trigger{max-width:66%;min-width:150px}.controls #fault-lamp+.select-trigger{min-width:105px}
+@media(max-width:800px){.dashboard-stack{grid-template-columns:1fr}.dashboard-stack .trend canvas,.dashboard-stack .panel[aria-labelledby="current-title"] .trend canvas{height:180px}}
+@media(max-width:600px){.signal-grid{gap:6px}.signal-grid>.signal-tile{display:flex;flex-direction:column;align-items:flex-start;padding:10px 8px;gap:4px}.signal-tile dt{display:flex;flex-direction:column;align-items:flex-start;gap:5px;font-size:11px}.signal-tile dt::before{width:23px;height:23px}.signal-tile::after{display:none}.signal-grid .signal-tile dd{font-size:16px}.signal-detail{font-size:10px}.dashboard-stack .readings{margin-inline:8px;gap:5px}.dashboard-stack .readings div{padding:8px 6px}.dashboard-stack .readings dd{font-size:14px}.environment .select-trigger{min-width:120px}}
+
+
+/* A full-width event log avoids the empty lower row while keeping the timeline easy to scan. */
+main > .panel[aria-labelledby="fault-log-title"]{margin-top:16px}
+main > .panel[aria-labelledby="fault-log-title"] .body{padding:14px 16px}
+main > .panel[aria-labelledby="fault-log-title"] .fault-log{max-height:200px}
+.controls button.select-trigger:not(:disabled){background:white;color:#283e57;border-color:#cfdbe8}
+.controls button.select-trigger:hover:not(:disabled),.controls button.select-trigger[aria-expanded=true]:not(:disabled){background:#f6fbfc;color:#08717a;border-color:#77b5c0;box-shadow:0 0 0 3px #087f8910}
+
+/* Clear, compact control groups; only the presentation layer is changed. */
+.export{background:#12633e;border-color:#12633e;box-shadow:0 3px 8px #12633e22}.export:hover{background:#0b4c2d;border-color:#0b4c2d;box-shadow:0 4px 10px #12633e30}
+.controls .control-group{margin-top:12px;padding:12px;border:1px solid #dce6ed;border-radius:11px;background:#fbfcfe}
+.controls #simulation-controls{margin-top:12px;padding:12px;border:1px solid #cde6e0;background:#f5fbf9}
+.control-group-heading{display:flex;align-items:flex-start;gap:9px;margin-bottom:8px}.control-group-heading h3{font-size:14px;font-weight:750;line-height:1.35}.control-icon{flex:none;display:grid;place-items:center;width:31px;height:31px;background:#e0f3ee;color:#08776f;border-radius:8px}.control-icon svg{width:19px;height:19px}.fault-test .control-icon{background:#fde8eb;color:#b4233f}
+.control-help{font-size:12px;line-height:1.5;color:#53647b;margin:0}.environment-actions{display:grid;grid-template-columns:1fr 1fr 1.25fr}.environment-actions button{padding:8px 5px;min-height:39px;font-size:12px}.environment-note{margin-top:8px}.fault-picker{margin-top:10px;font-size:13px;font-weight:650}.fault-actions{display:grid;grid-template-columns:1fr 1fr}.fault-actions button{font-size:12px;min-height:40px;padding:8px 6px}
+.controls .fault-actions #inject-fault:not(:disabled){color:#fff;background:#b4233f;border-color:#b4233f}.controls .fault-actions #inject-fault:hover:not(:disabled){background:#941d34}.controls .fault-actions #clear-fault:not(:disabled){color:#176b40;background:#e6f5ed;border-color:#addbc0}
+.test-state{font-size:12px;font-weight:650;line-height:1.5;padding:8px 10px;border-radius:7px;background:#eef3f8;color:#47576b;margin:8px 0;overflow-wrap:anywhere}.test-state[data-state=ready]{background:#e7f5ef;color:#166a43}.test-state[data-state=warning]{background:#fff2d9;color:#875308}.test-state[data-state=fault]{background:#fce8ec;color:#9f2139}.fault-note{font-size:11px}.controls .advanced-control{padding:0 12px;background:white}.controls .advanced-control summary{font-size:13px;color:#53647b}.advanced-control[open]{padding-bottom:12px}.advanced-control form{padding-top:4px}.advanced-control .control-help{margin-top:4px}
+@media(max-width:420px){.controls .control-group,.controls #simulation-controls{padding:10px}.controls .advanced-control{padding:0 10px}.fault-actions button{font-size:11px}}
+
+
+/* Compact fault log under session energy; independent columns. */
+.dashboard-stack .panel[aria-labelledby="fault-log-title"] .fault-log{max-height:132px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.dashboard-stack .panel[aria-labelledby="fault-log-title"] .body{padding:12px 16px}
+.dashboard-stack .panel[aria-labelledby="fault-log-title"] .body>h2{margin-bottom:6px}
+.dashboard-stack .panel[aria-labelledby="fault-log-title"] .muted{font-size:12px;line-height:1.45}
+.dashboard-stack .panel[aria-labelledby="fault-log-title"] li{margin:0;padding:5px 0}
+.top{position:sticky;top:0;z-index:50}
+html{scroll-padding-top:var(--nav-offset,84px)}
+.top nav a[aria-current="location"]{background:#e1f3f5;color:#086d78}
+@media(max-width:800px){
+.dashboard-stack .dashboard-column{display:contents}
+.dashboard-stack [aria-labelledby="trend-title"]{order:1}
+.dashboard-stack [aria-labelledby="current-title"]{order:2}
+.dashboard-stack [aria-labelledby="controls-title"]{order:3}
+.dashboard-stack [aria-labelledby="energy-title"]{order:4}
+.dashboard-stack [aria-labelledby="estimate-title"]{order:5}
+.dashboard-stack [aria-labelledby="fault-log-title"]{order:6}
+}
+
+
+/* Compact first viewport and responsive header. */
+.top .shell{min-height:58px;gap:16px}.brand{font-size:21px;gap:8px}.brand-icon{width:36px;height:36px;padding:4px}.brand-icon svg{width:27px;height:27px}
+.header-actions{display:flex;gap:10px;align-items:center;flex:none}.header-actions .status{font-size:12px;padding:5px 9px}.heading .export{background:#0F766E;border-color:#0F766E;color:white;min-height:36px;padding:6px 12px;font-size:13px;box-shadow:0 2px 7px #0F766E22}.heading .export:hover{background:#0b5c56;border-color:#0b5c56;box-shadow:0 3px 9px #0F766E30}
+main{padding-top:14px}.heading{margin-bottom:10px;align-items:center}h1{font-size:clamp(25px,2.5vw,34px);line-height:1.13}.sub{margin-top:3px;font-size:13px}.alarm{margin-bottom:9px;padding:6px 10px;font-size:12px}.scene-bar{padding:9px 15px}.scene-footer{padding:7px 12px;gap:6px 12px}.scene-footer .camera button,.scene-footer .select-trigger{min-height:34px;padding-block:5px}.scene-footer small{font-size:12px}.scene-footer .camera{gap:6px}
+@media(min-width:801px){#street-viewport{height:clamp(200px,var(--scene-fit,calc(100dvh - 235px)),555px)}}
+@media(max-width:1100px){.top .shell{gap:8px}.header-actions{gap:6px}.header-actions .status{font-size:11px}nav a{font-size:12px;padding-inline:9px}}
+@media(max-width:800px){.top .shell{flex-wrap:wrap}.top .header-actions{margin-left:auto}.top nav{order:3}.header-actions .status{margin-left:0}.heading{margin-bottom:12px}}
+@media(max-width:480px){.top .shell{gap:6px}.brand{font-size:17px;gap:5px}.brand-icon{width:30px;height:30px}.header-actions{gap:5px}.header-actions .status{font-size:10px;padding:4px 6px}.heading .export{font-size:11px;padding:5px 7px;gap:4px;min-height:31px}.heading .export::before{width:13px;height:13px}.scene-footer .environment{width:100%}}
+/* Reported state, not just enabled actions, gets a filled color. */
+.controls .mode-actions #set-brightness:not(:disabled),.controls .mode-actions #auto:not(:disabled),.controls .fault-actions #inject-fault:not(:disabled),.controls .fault-actions #clear-fault:not(:disabled){background:white;color:#354760;border-color:#cfdbe8;box-shadow:none}
+.controls .mode-actions #set-brightness:not(:disabled):hover{background:#f2edff;border-color:#a58ada;color:#6940b5}.controls .mode-actions #auto:not(:disabled):hover{background:#e7f5ef;color:#0F766E;border-color:#9bd4c5}
+.controls .fault-actions #inject-fault:not(:disabled):hover{background:#fff0f2;color:#b4233f;border-color:#e6a6b0}.controls .fault-actions #clear-fault:not(:disabled):hover{background:#e7f5ef;color:#0F766E;border-color:#9bd4c5}
+.controls .environment-actions [aria-pressed=true]:not(:disabled){background:#0F766E;color:white;border-color:#0F766E;box-shadow:none}.controls .environment-actions [data-sim="SIM MOTION"][aria-pressed=true]:not(:disabled){background:#7050b9;border-color:#7050b9}
+.controls .mode-actions #auto[data-current=true]:disabled{background:#e1f3ef!important;color:#0F766E!important;border-color:#a1d4c8!important;cursor:default!important}.controls .mode-actions #set-brightness[data-current=true]:not(:disabled){background:#7050b9;color:white;border-color:#7050b9}
+.controls .fault-actions #inject-fault[data-current=true]:disabled{background:#fce8ec!important;color:#9f2139!important;border-color:#efb8c4!important;cursor:default!important}
+.scene-footer #scene-mode-help[data-preview=true]{color:#92590d;font-weight:650}
+
 </style>
 </head>
 <body>
 <header class="top"><div class="shell">
 <a class="brand" href="#overview"><span class="brand-icon" aria-hidden="true">
-<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 17 12 5l9 12-9 3-9-3Z"/><path d="M12 5v15M3 17l9-3 9 3"/></svg>
-</span>StreetTwin</a>
-<nav aria-label="Dashboard"><a href="#overview">Overview</a><a href="#controls-title">Board controls</a><a href="#energy-title">Energy</a></nav>
-<span id="connection" class="status" role="status">Connecting</span></div></header>
+<svg width="30" height="30" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 27V9a4 4 0 0 1 4-4h10" stroke="#126a73" stroke-width="2.7" stroke-linecap="round"/><path d="M18 5h8l3 5H17l1-5Z" fill="#126a73"/><path d="M19 13l-2 4m6-4v5m4-5 2 4" stroke="#e4a426" stroke-width="2.2" stroke-linecap="round"/><path d="M4 27h11" stroke="#126a73" stroke-width="2.7" stroke-linecap="round"/></svg>
+</span><span>Street<span class="brand-accent">Twin</span></span></a>
+<nav aria-label="Dashboard"><a href="#overview" aria-current="location">Overview</a><a href="#controls-title">Board controls</a><a href="#energy-title">Energy</a></nav>
+<div class="header-actions"><span id="connection" class="status" role="status">Connecting</span></div></div></header>
 <main class="shell" id="overview">
-<div class="heading"><div><h1>Street lighting twin</h1><p class="sub" id="connection-detail">Waiting for live board telemetry.</p></div><a class="export" href="/api/csv" download>Download CSV</a></div>
+<div class="heading"><div><h1>Street lighting twin</h1><p class="sub" id="connection-detail">Waiting for live board telemetry.</p></div><a class="export" href="/api/csv" download aria-disabled="true">Download CSV</a></div>
 <p class="alarm hidden" id="alarm" role="alert"></p>
+<p class="alarm hidden" id="simulation-banner">OFFLINE SIMULATION — no ESP32, no measured sensor data or physical commands.</p>
 <section class="hero" aria-labelledby="map-title">
 <div class="scene-bar"><h2 id="map-title">Neighborhood view</h2><small class="map-state" id="time-of-day">Daylight unknown</small></div>
 <div class="scene" id="map">
-<div class="scene-fallback"><div class="fallback-plan"><strong>Street layout</strong><b>Lamp 1&nbsp; · &nbsp;Lamp 2&nbsp; · &nbsp;Lamp 3</b><p>Live readings are available below.</p></div></div>
+<div class="scene-fallback"><div class="fallback-plan"><strong>Street layout</strong><b>Lamp 1&nbsp; · &nbsp;Lamp 2&nbsp; · &nbsp;Lamp 3</b><p>3D unavailable on this browser (WebGL). Live readings are available below.</p></div></div>
 <div id="street-viewport" role="img" aria-label="Three-dimensional view of the street and its three lamps"></div>
 </div>
 <div class="scene-footer">
 <div class="environment">
 <label for="scene-light">Scene lighting</label>
 <select id="scene-light"><option value="live">Live</option><option value="day">Day preview</option><option value="night">Night preview</option></select>
-<small>Preview changes the scene only.</small>
+<small id="scene-mode-help">Live follows board controls and readings.</small>
 </div>
 <div class="camera" role="group" aria-label="Street view camera">
 <button class="secondary" id="scene-left" type="button" aria-label="Orbit left" title="Orbit left">←</button>
@@ -153,20 +304,31 @@ footer { border-top:1px solid var(--line); padding:14px 0 26px; font-size:14px }
 </div>
 </section>
 <dl class="signal-grid" aria-label="Sensor readings">
-<div><dt>Ambient light</dt><dd id="ldr">—</dd></div>
-<div><dt>PIR motion</dt><dd id="motion">—</dd></div>
-<div><dt>Control mode</dt><dd id="mode">—</dd></div>
+<div class="signal-tile" id="light-tile"><dt>Ambient light</dt><dd id="ldr">—</dd><p class="signal-detail" id="light-detail">Waiting for telemetry</p></div>
+<div class="signal-tile" id="motion-tile"><dt>PIR motion</dt><dd id="motion">—</dd><p class="signal-detail" id="motion-detail">Waiting for telemetry</p></div>
+<div class="signal-tile" id="mode-tile"><dt>Control mode</dt><dd id="mode">—</dd><p class="signal-detail" id="mode-detail">Waiting for telemetry</p></div>
 </dl>
 <section aria-labelledby="lamps-title"><h2 id="lamps-title">Street lamps</h2>
 <div class="lamp-grid" id="lamps">
-<article class="lamp"><div class="marker"><div><h3>Lamp 1</h3><small>GPIO 23</small></div><strong>—</strong></div><div class="duty-meter" aria-hidden="true"></div><p class="lamp-state">Awaiting telemetry</p></article>
-<article class="lamp"><div class="marker"><div><h3>Lamp 2</h3><small>GPIO 19</small></div><strong>—</strong></div><div class="duty-meter" aria-hidden="true"></div><p class="lamp-state">Awaiting telemetry</p></article>
-<article class="lamp"><div class="marker"><div><h3>Lamp 3</h3><small>GPIO 18</small></div><strong>—</strong></div><div class="duty-meter" aria-hidden="true"></div><p class="lamp-state">Awaiting telemetry</p></article>
+<article class="lamp"><div class="marker"><div><h3>Lamp 1</h3><small>GPIO 23</small></div><strong>—</strong></div><div class="duty-meter" aria-hidden="true"></div><p class="lamp-state">Awaiting telemetry</p><p class="current-reading">Virtual current: —</p></article>
+<article class="lamp"><div class="marker"><div><h3>Lamp 2</h3><small>GPIO 19</small></div><strong>—</strong></div><div class="duty-meter" aria-hidden="true"></div><p class="lamp-state">Awaiting telemetry</p><p class="current-reading">Virtual current: —</p></article>
+<article class="lamp"><div class="marker"><div><h3>Lamp 3</h3><small>GPIO 18</small></div><strong>—</strong></div><div class="duty-meter" aria-hidden="true"></div><p class="lamp-state">Awaiting telemetry</p><p class="current-reading">Virtual current: —</p></article>
 </div></section>
-<div class="layout">
+<div class="dashboard-stack">
+<div class="dashboard-column">
 <section class="panel" aria-labelledby="trend-title">
-<div class="body trend"><div class="line"><h2 id="trend-title">Recent lamp duty</h2><small>0–100% PWM</small></div><canvas id="history" role="img" aria-label="Recent PWM duty for lamps 1, 2 and 3"></canvas><p id="chart-key">Waiting for telemetry.</p></div>
+<div class="body trend"><div class="line"><h2 id="trend-title">Recent lamp duty</h2><small>0–100% PWM</small></div><canvas id="history" role="img" aria-label="Recent PWM duty for lamps 1, 2 and 3"></canvas><p class="chart-legend" aria-label="Lamp legend"><span><i aria-hidden="true"></i>Lamp 1</span><span><i aria-hidden="true"></i>Lamp 2</span><span><i aria-hidden="true"></i>Lamp 3</span></p><p id="chart-key" class="chart-note">Waiting for telemetry.</p></div>
 </section>
+<section class="panel" aria-labelledby="current-title"><div class="body trend"><div class="line"><h2 id="current-title">Virtual current monitoring</h2><small>SIMULATED · 0–6 mA</small></div><canvas id="current-history" role="img" aria-label="Simulated current for three lamps"></canvas><p class="chart-legend" aria-label="Lamp legend"><span><i aria-hidden="true"></i>Lamp 1</span><span><i aria-hidden="true"></i>Lamp 2</span><span><i aria-hidden="true"></i>Lamp 3</span></p><p class="chart-note" id="current-key">Waiting for telemetry.</p><p id="injected-status">No injected fault.</p><p>Current values are model estimates, not physical measurements. The 3D street and energy estimate still follow reported PWM.</p></div></section>
+<section class="panel" aria-labelledby="energy-title">
+<div class="panel-head"><h2 id="energy-title">Session energy</h2><small>PWM-based estimate</small></div>
+<dl class="readings en-reading">
+<div><dt>Estimated use</dt><dd id="wh">—</dd></div><div><dt>Full-duty baseline</dt><dd id="baseline">—</dd></div><div><dt>Savings</dt><dd id="savings">—</dd></div>
+</dl><div class="body"><p class="muted" id="per-lamp">Waiting for session energy data.</p></div>
+</section>
+<section class="panel" aria-labelledby="fault-log-title"><div class="body"><h2 id="fault-log-title">Fault history</h2><p class="muted">Automatic detection and clearance · latest 100 events · simulated only</p><ol class="fault-log" id="fault-log"><li>No events yet.</li></ol><p class="muted">Full event log is saved in the session data folder as a separate -faults.csv file.</p></div></section>
+</div>
+<div class="dashboard-column">
 <section class="panel controls" aria-labelledby="controls-title">
 <div class="panel-head"><h2 id="controls-title">Board controls</h2></div>
 <div class="body">
@@ -174,17 +336,33 @@ footer { border-top:1px solid var(--line); padding:14px 0 26px; font-size:14px }
 <div class="line"><label for="lamp-select">Manual lamp</label><select id="lamp-select"><option value="1">Lamp 1 · GPIO 23</option><option value="2">Lamp 2 · GPIO 19</option><option value="3">Lamp 3 · GPIO 18</option></select></div>
 <div class="line"><label for="brightness">PWM duty</label><output id="brightness-value" for="brightness">75%</output></div>
 <input id="brightness" type="range" min="0" max="100" value="75">
-<div class="actions"><button class="board-action" disabled>Set brightness</button><button class="board-action secondary" id="auto" type="button" disabled>Resume auto</button></div>
+<div class="actions mode-actions"><button class="board-action" id="set-brightness" disabled>Set brightness</button><button class="board-action secondary" id="auto" type="button" disabled>Resume auto</button></div><div class="mode-feedback" id="control-state" data-mode="offline"><span class="mode-dot" aria-hidden="true"></span><span id="control-state-text">Waiting for board telemetry</span></div>
 </form>
+<div id="simulation-controls" class="control-group test-environment hidden">
+<div class="control-group-heading"><span class="control-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></span><div><h3>Test lighting &amp; motion</h3><p class="control-help">Simulate sensor readings without the ESP32.</p></div></div>
+<div class="actions environment-actions"><button type="button" class="secondary" disabled data-sim="SIM DAY">Day</button><button type="button" class="secondary" disabled data-sim="SIM NIGHT">Night</button><button type="button" class="secondary" disabled data-sim="SIM MOTION">Motion (5 s)</button></div>
+<p class="control-help environment-note">Colored Day/Night shows the current environment. Motion lights up only while detected. In Auto: day 0% · night 25% · night + motion 100%.</p>
+</div>
+<section class="control-group fault-test" aria-labelledby="fault-test-title">
+<div class="control-group-heading"><span class="control-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v4m0 3h.01"/></svg></span><div><h3 id="fault-test-title">Test lamp failure</h3><p class="control-help">Virtual current sensor · simulation only</p></div></div>
+<form id="fault-form">
+<p class="control-help">1. Make sure a lamp is on (PWM above 0%).<br>2. Select a lamp and simulate a failure.<br>3. Check Fault history, then restore the lamp.</p>
+<div class="line fault-picker"><label for="fault-lamp">Lamp to test</label><select id="fault-lamp" aria-label="Lamp to test"><option value="1">Lamp 1</option><option value="2">Lamp 2</option><option value="3">Lamp 3</option></select></div>
+<div class="actions fault-actions"><button class="secondary" id="inject-fault" disabled>Simulate failure</button><button class="secondary" id="clear-fault" type="button" disabled>Restore lamp</button></div>
+<p id="fault-test-state" class="test-state" data-state="idle" role="status" aria-live="polite">Waiting for telemetry.</p>
+<p class="control-help fault-note">This changes virtual current only. Real LEDs and the 3D street keep their reported PWM.</p>
+</form>
+</section>
+<details class="advanced-control control-group"><summary>Advanced: light sensor settings</summary>
 <form id="thresholds">
-<strong>Daylight thresholds</strong>
+<strong>Day / night thresholds</strong><p class="control-help">Set the ADC limits used to distinguish darkness from daylight.</p>
 <p><small id="active-thresholds">Waiting for the board's threshold values.</small></p>
 <div class="fields"><label>Lower ADC<input id="low" type="number" min="0" max="4095" step="1" required placeholder="35"></label><label>Upper ADC<input id="high" type="number" min="0" max="4095" step="1" required placeholder="100"></label></div>
 <button class="board-action secondary" disabled>Apply thresholds</button>
 </form>
 <details>
-<summary>Calibrate the light sensor</summary>
-<p class="muted">Cover the LDR, then capture dark. Illuminate it, then capture bright. Hold each condition until its capture finishes.</p>
+<summary>Calibrate light sensor</summary>
+<p class="muted">Capture the LDR reading in darkness, then in bright light. Keep each condition steady. The suggested thresholds can be applied above.</p>
 <div class="actions">
 <button class="secondary calibration-action" id="capture-dark" type="button" disabled>Capture dark</button>
 <button class="secondary calibration-action" id="capture-bright" type="button" disabled>Capture bright</button>
@@ -192,24 +370,11 @@ footer { border-top:1px solid var(--line); padding:14px 0 26px; font-size:14px }
 <p class="muted" id="calibration-readings">Dark — · Bright —</p>
 <p class="form-status" id="calibration-status" role="status"></p>
 </details>
-<details>
-<summary>Simulate a lamp fault</summary>
-<form id="fault-form">
-<p class="muted">Adds a simulated alert to the dashboard only.</p>
-<div class="actions"><label for="fault-lamp" class="hidden">Fault lamp</label><select id="fault-lamp" aria-label="Fault lamp"><option value="1">Lamp 1</option><option value="2">Lamp 2</option><option value="3">Lamp 3</option></select><button class="secondary">Simulate</button><button class="secondary" id="clear-fault" type="button">Clear</button></div>
-</form>
 </details>
-<p id="feedback" class="form-status" role="status"></p>
+<p id="feedback" class="form-status" role="status" aria-live="polite"></p>
 </div>
 </section>
-</div>
-<div class="layout panels">
-<section class="panel" aria-labelledby="energy-title">
-<div class="panel-head"><h2 id="energy-title">Session energy</h2><small>PWM-based estimate</small></div>
-<dl class="readings en-reading">
-<div><dt>Estimated use</dt><dd id="wh">—</dd></div><div><dt>Full-duty baseline</dt><dd id="baseline">—</dd></div><div><dt>Savings</dt><dd id="savings">—</dd></div>
-</dl><div class="body"><p class="muted" id="per-lamp">Waiting for session energy data.</p></div>
-</section>
+
 <section class="panel" aria-labelledby="estimate-title">
 <div class="panel-head"><h2 id="estimate-title">What-if energy</h2></div>
 <div class="body">
@@ -220,75 +385,156 @@ footer { border-top:1px solid var(--line); padding:14px 0 26px; font-size:14px }
 </div>
 </section>
 </div>
+</div>
+
 </main>
 <footer><div class="shell muted">The board supplies sensor readings and PWM duty. Energy is estimated from duty and nominal power.</div></footer>
 <script>
 'use strict';
+
+(() => {
+const header = document.querySelector('.top');
+const links = [...header.querySelectorAll('nav a')];
+const measure = () => document.documentElement.style.setProperty('--nav-offset', (header.offsetHeight + 14) + 'px');
+const active = () => {
+const hash = location.hash || '#overview';
+for (const link of links) {
+if (link.getAttribute('href') === hash) link.setAttribute('aria-current','location');
+else link.removeAttribute('aria-current');
+}
+};
+measure();
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(measure).observe(header);
+window.addEventListener('resize',measure);
+window.addEventListener('hashchange',active);
+active();
+})();
+
 const byId = id => document.getElementById(id);
 const lampElements = [...document.querySelectorAll('.lamp')];
 const boardActions = [...document.querySelectorAll('.board-action')];
 const calibrationActions = [...document.querySelectorAll('.calibration-action')];
-const colors = ['#24604c', '#936015', '#575190'];
+const colors = ['#087f76', '#176fc0', '#c84859'];
 const formatWh = value => Number.isFinite(value) ? value.toFixed(3) + ' Wh' : '—';
 const write = (id, value) => { if (byId(id).textContent !== value) byId(id).textContent = value; };
 const formatSession = value => Number.isFinite(value) && value < 1 ? (value * 1000).toFixed(3) + ' mWh' : formatWh(value);
 let live = false;
 let busy = false;
+let boardMode = 'offline';
+let injectedLamp = 0;
+let faultReadings = [];
+let isSimulation = false;
+let boardNight = false;
+let boardMotion = false;
+let csvAvailable = false;
+let dropdownSync = () => {};
 let history = [];
 let sampleSequence;
 let capture = null;
 const calibration = { dark: null, bright: null };
 
 function drawHistory() {
-  const canvas = byId('history');
-  const width = canvas.clientWidth;
-  const height = canvas.clientHeight;
-  if (!width || !height) return;
+  drawSeries('history', 'duty', 100);
+  drawSeries('current-history', 'current_ma', 6);
+}
+function drawSeries(id, field, max) {
+  const canvas = byId(id);
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  if (width < 100 || height < 80) return;
   const scale = window.devicePixelRatio || 1;
-  canvas.width = Math.round(width * scale);
-  canvas.height = Math.round(height * scale);
+  canvas.width = Math.round(width * scale); canvas.height = Math.round(height * scale);
   const ctx = canvas.getContext('2d');
+  if (!ctx) return;
   ctx.scale(scale, scale);
-  const padding = 8;
-  const chartWidth = width - padding * 2;
-  const chartHeight = height - padding * 2;
-  ctx.strokeStyle = '#ced8cd';
-  for (const percentage of [0, .5, 1]) {
-    const y = padding + chartHeight * percentage;
-    ctx.beginPath();
-    ctx.moveTo(padding, y);
-    ctx.lineTo(width - padding, y);
-    ctx.stroke();
+  const left = 44, right = width - 15, top = 13, bottom = height - 35;
+  const plotWidth = right - left, plotHeight = bottom - top;
+  const unit = field === 'duty' ? '%' : ' mA';
+  const ticks = field === 'duty' ? [0,25,50,75,100] : [0,1.5,3,4.5,6];
+  ctx.font = '11px Segoe UI, system-ui, sans-serif';
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'right';
+  for (const tick of ticks) {
+    const y = bottom - plotHeight * tick / max;
+    ctx.strokeStyle = '#dce5ed'; ctx.lineWidth = 1; ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(left,y); ctx.lineTo(right,y); ctx.stroke();
+    ctx.fillStyle = '#52657b'; ctx.fillText(tick + unit, left - 6, y);
   }
-  colors.forEach((color, lamp) => {
-    ctx.strokeStyle = color;
-    ctx.fillStyle = color;
-    ctx.lineWidth = 1.7;
-    ctx.setLineDash(lamp === 0 ? [] : lamp === 1 ? [6, 4] : [2, 3]);
-    ctx.beginPath();
-    let started = false;
-    history.forEach((sample, index) => {
-      const duty = sample.duty?.[lamp];
-      if (!Number.isFinite(duty)) { started = false; return; }
-      const x = padding + chartWidth * index / Math.max(1, history.length - 1);
-      const y = padding + chartHeight * (1 - duty / 100);
-      if (!started) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-      started = true;
-      if (index === history.length - 1) {
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(x, y, 2.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    });
-    ctx.stroke();
+  const points = history.filter(p => Number.isFinite(p.t));
+  if (!points.length) {
+    ctx.textAlign='center'; ctx.fillStyle='#52657b';
+    ctx.fillText('Waiting for telemetry',left+plotWidth/2,top+plotHeight/2); return;
+  }
+  const last = points[points.length - 1].t;
+  const first = Math.min(points[0].t, last - 5);
+  const span = last-first;
+  const xFor = p => left + plotWidth * (p.t-first)/span;
+  ctx.textAlign='center'; ctx.fillStyle='#52657b';
+  for (let i=0;i<=4;i++) {
+    const f=i/4, x=left+plotWidth*f;
+    const age=(1-f)*span;
+    ctx.fillText(i===4?'Now':`−${Math.round(age)}s`,x,bottom+13);
+  }
+  ctx.save(); ctx.beginPath(); ctx.rect(left-4,top-4,plotWidth+8,plotHeight+8); ctx.clip();
+  colors.forEach((color,lamp)=>{
+    ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=lamp===0?2.8:2.2;
+    ctx.setLineDash(lamp===0?[]:lamp===1?[8,5]:[2,5]);
+    ctx.beginPath(); let previous=null; let end=null;
+    for (const p of points) {
+      const value=p[field]?.[lamp];
+      if (!Number.isFinite(value)) { previous=null; continue; }
+      const x=xFor(p), y=bottom-plotHeight*Math.min(max,Math.max(0,value))/max;
+      if (!previous || p.t-previous.t>2) ctx.moveTo(x,y); else { const prevValue=previous[field][lamp]; ctx.lineTo(x,bottom-plotHeight*Math.min(max,Math.max(0,prevValue))/max);ctx.lineTo(x,y); }
+      previous=p; end={x,y};
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+    if (end) { ctx.beginPath(); ctx.arc(end.x,end.y,3,0,Math.PI*2);ctx.fill(); }
   });
+  ctx.restore();
 }
 
 function updateButtons() {
   boardActions.forEach(button => { button.disabled = busy || !live; });
-  calibrationActions.forEach(button => { button.disabled = !live || Boolean(capture); });
+  byId('auto').disabled = busy || !live || boardMode === 'auto';
+  byId('auto').dataset.current = String(live && boardMode === 'auto');
+  byId('set-brightness').dataset.current = String(live && boardMode === 'manual');
+  byId('auto').title = boardMode === 'auto' && live ? 'Automatic mode is already active' : 'Clear manual overrides and resume automatic control';
+  byId('auto').textContent = live && boardMode === 'auto' ? 'Auto active' : 'Resume auto';
+  byId('control-state').dataset.mode = live ? boardMode : 'offline';
+  write('control-state-text', busy ? 'Sending command…' : !live ? 'Board offline · controls unavailable' : boardMode === 'manual' ? 'Manual active · resume auto to clear overrides' : boardMode === 'auto' ? 'Auto active · follows ambient light and motion' : 'Waiting for mode');
+  calibrationActions.forEach(button => { button.disabled = busy || !live || Boolean(capture); });
+  byId('lamp-select').disabled = busy || !live;
+  byId('brightness').disabled = busy || !live;
+  byId('low').disabled = busy || !live;
+  byId('high').disabled = busy || !live;
+  byId('fault-lamp').disabled = busy || !live;
+  byId('inject-fault').disabled = busy || !live || injectedLamp === Number(byId('fault-lamp').value);
+  byId('clear-fault').disabled = busy || !live || !injectedLamp;
+  const selected = Number(byId('fault-lamp').value);
+  const reading = faultReadings.find(r => r.lamp === selected);
+  const activeReading = faultReadings.find(r => r.lamp === injectedLamp);
+  const status = byId('fault-test-state');
+  let state = 'idle', message = 'Waiting for fresh telemetry.';
+  if (live && reading) {
+    if (injectedLamp) {
+      if (activeReading?.status === 'FAULT') { state = 'fault'; message = 'Lamp ' + injectedLamp + ' failure detected · recorded in Fault history.'; }
+      else { state = 'warning'; message = 'Lamp ' + injectedLamp + ' test armed. Turn that lamp on to detect the failure.'; }
+      if (injectedLamp !== selected) message += ' Select the tested lamp or restore it.';
+    } else if (reading.status === 'OFF') { state = 'warning'; message = 'Lamp ' + selected + ' is off. Turn it on before testing a failure.'; }
+    else { state = 'ready'; message = 'Lamp ' + selected + ' is on · ready to test.'; }
+  }
+  status.dataset.state = state;
+  if (status.textContent !== message) status.textContent = message;
+  byId('inject-fault').dataset.current = String(live && injectedLamp === selected);
+  byId('inject-fault').textContent = injectedLamp === selected ? 'Failure simulated' : injectedLamp ? 'Switch test lamp' : 'Simulate failure';
+
+  document.querySelectorAll('[data-sim]').forEach(button => {
+    button.disabled = busy || !live || !isSimulation;
+    const active=button.dataset.sim==='SIM DAY'?!boardNight:button.dataset.sim==='SIM NIGHT'?boardNight:boardMotion;
+    button.setAttribute('aria-pressed', String(live && isSimulation && active));
+  });
+  const exportLink=document.querySelector('.export');
+  exportLink.setAttribute('aria-disabled',String(!csvAvailable));
+  exportLink.tabIndex=csvAvailable?0:-1;
+  dropdownSync();
 }
 
 function updateSceneLabel(sample) {
@@ -296,12 +542,35 @@ function updateSceneLabel(sample) {
   const label = view === 'day' ? 'Day preview' : view === 'night' ? 'Night preview'
     : sample == null ? 'Awaiting light reading' : (live ? '' : 'Last sample · ') + (sample.night ? 'Night' : 'Daylight');
   write('time-of-day', label);
+  byId('scene-mode-help').dataset.preview = String(view !== 'live');
+  write('scene-mode-help', view === 'live' ? 'Live follows board controls and readings.' : 'Preview only · board commands return to Live.');
 }
 
 function showState(state, apiReachable = true) {
   const sample = state.sample;
   live = state.connected === true && Boolean(sample);
+  boardMode = live ? String(sample.mode || '').toLowerCase() : 'offline';
+  injectedLamp = Number(state.injected_lamp) || 0;
+  isSimulation = state.simulation === true;
+  boardNight = Boolean(sample?.night);
+  boardMotion = Boolean(sample?.motion);
+  csvAvailable = apiReachable && Boolean(sample);
   const alarm = state.alarm;
+  const virtual = Array.isArray(state.virtual_current) ? state.virtual_current : [];
+  faultReadings = virtual;
+  byId('simulation-banner').classList.toggle('hidden', !state.simulation);
+  byId('simulation-controls').classList.toggle('hidden', !state.simulation);
+  write('controls-title', state.simulation ? 'Virtual board controls' : 'Board controls');
+  write('injected-status', state.injected_lamp ? 'Injected open circuit: Lamp ' + state.injected_lamp + (live ? '' : ' · awaiting fresh telemetry') : 'No injected fault.');
+  const events = Array.isArray(state.fault_history) ? state.fault_history : [];
+  const log = byId('fault-log');
+  log.replaceChildren();
+  if (!events.length) { const li = document.createElement('li'); li.textContent = 'No events yet.'; log.appendChild(li); }
+  for (const e of events.slice().reverse()) {
+    const li = document.createElement('li');
+    li.textContent = `${new Date(e.utc).toLocaleTimeString()} · Lamp ${e.lamp} · ${e.event} · ${e.simulated_ma} / ${e.expected_ma} mA (simulated / expected)`;
+    log.appendChild(li);
+  }
   const faultLamp = Number(alarm?.lamp);
   const lampLabel = Number.isInteger(faultLamp) && faultLamp >= 1 && faultLamp <= 3 ? 'Lamp ' + faultLamp + ' · ' : '';
   const transport = state.transport || (state.port ? 'USB serial' : '');
@@ -309,13 +578,18 @@ function showState(state, apiReachable = true) {
   const source = transport ? transport + port + ' · ' : '';
   const hasRetainedSample = Boolean(sample) && !live;
   byId('connection').dataset.live = live;
-  write('connection', live ? 'Live telemetry' : state.connected ? 'Awaiting telemetry' : 'Offline');
-  write('connection-detail', !apiReachable ? 'Dashboard service is unreachable.' : live ? source + 'Receiving live telemetry.' : hasRetainedSample ? source + 'Showing the last received sample.' : source + 'Waiting for a board sample.');
+  write('connection', live ? (state.simulation ? 'Simulated telemetry' : 'Live telemetry') : state.connected ? 'Awaiting telemetry' : 'Offline');
+  write('connection-detail', !apiReachable ? 'Dashboard service is unreachable.' : live ? source + (state.simulation ? 'Receiving virtual telemetry.' : 'Receiving live telemetry.') : hasRetainedSample ? source + 'Showing the last received sample.' : source + 'Waiting for a board sample.');
   byId('map').dataset.day = sample != null && !sample.night;
   updateSceneLabel(sample);
   write('ldr', Number.isFinite(sample?.ldr) ? sample.ldr + ' ADC' : '—');
   write('motion', sample == null ? '—' : sample.motion ? 'Detected' : 'Clear');
   write('mode', sample?.mode ? String(sample.mode).toUpperCase() : '—');
+  byId('motion-tile').dataset.active=String(live && boardMotion);
+  byId('mode-tile').dataset.mode=live?boardMode:'offline';
+  write('light-detail',sample ? (live?'':'Last reading · ')+(sample.night?'Night detected':'Daylight detected') : 'Waiting for telemetry');
+  write('motion-detail',sample ? (live?'':'Last reading · ')+(sample.motion?'Movement detected':'No movement detected') : 'Waiting for telemetry');
+  write('mode-detail',sample ? (live?'':'Last reading · ')+(sample.mode==='manual'?'Manual override':'Automatic lighting') : 'Waiting for telemetry');
   const reportedThresholds = Number.isInteger(sample?.low) && Number.isInteger(sample?.high);
   write('active-thresholds', reportedThresholds
     ? (live ? 'Board thresholds' : 'Last reported thresholds') + ' · ' + sample.low + ' / ' + sample.high + ' ADC'
@@ -331,7 +605,9 @@ function showState(state, apiReachable = true) {
     element.style.setProperty('--light', Number.isFinite(duty) ? duty / 100 : 0);
     const lampState = element.querySelector('.lamp-state');
     const label = Number.isFinite(duty) ? (live ? 'PWM duty' : 'Last reported duty') : 'Awaiting telemetry';
-    if (lampState) lampState.textContent = Boolean(alarm) && faultLamp === lamp + 1 ? 'Simulated fault' : label;
+    if (lampState) lampState.textContent = Boolean(alarm) && faultLamp === lamp + 1 ? 'Simulated fault detected' : label;
+    const v = virtual[lamp];
+    element.querySelector('.current-reading').textContent = v ? `Expected ${v.expected_ma.toFixed(2)} mA · Simulated ${v.simulated_ma.toFixed(2)} mA · ${v.status}` : 'Virtual current: awaiting fresh telemetry';
     element.querySelector('strong').textContent = Number.isFinite(duty) ? duty + '%' : '—';
   });
   const energy = state.energy;
@@ -341,7 +617,9 @@ function showState(state, apiReachable = true) {
   write('savings', hasEnergy && energy?.baseline_wh > 0 && Number.isFinite(energy?.saved_pct) ? energy.saved_pct.toFixed(1) + '%' : '—');
   write('per-lamp', hasEnergy && Array.isArray(energy?.per_lamp_wh) ? energy.per_lamp_wh.map((value, index) => 'Lamp ' + (index + 1) + ' ' + formatSession(value)).join(' · ') : 'Waiting for session energy data.');
   history = Array.isArray(state.history) ? state.history : [];
-  write('chart-key', history.length ? (live ? '' : 'Last received samples · ') + 'Lamp 1 (solid) · Lamp 2 (dashed) · Lamp 3 (dotted)' : 'Waiting for telemetry.');
+  const trendNote = history.length ? (live ? 'Latest samples · overlapping lines indicate equal values.' : 'Last received samples · not live.') : 'Waiting for telemetry.';
+  write('chart-key', trendNote);
+  write('current-key', trendNote);
   drawHistory();
   window.streetTwinState = {sample, live, alarm};
   if (typeof window.CustomEvent === 'function') {
@@ -434,6 +712,13 @@ async function send(path, data, label) {
     const result = await response.json();
     if (!response.ok || result.ok === false) throw new Error(result.error || 'Request failed.');
     if (path === '/api/command' && result.ok !== true) throw new Error('Board acknowledgement unavailable.');
+    if (path === '/api/command') {
+      const sceneSelect = byId('scene-light');
+      if (sceneSelect.value !== 'live') {
+        sceneSelect.value = 'live';
+        sceneSelect.dispatchEvent(new Event('change', {bubbles:true}));
+      }
+    }
     feedback(label);
     await refresh();
   } catch (error) {
@@ -447,7 +732,7 @@ async function command(cmd) {
   updateButtons();
   feedback('Waiting for board acknowledgement…');
   try {
-    await send('/api/command', {cmd}, 'Board acknowledged ' + cmd + '.');
+    await send('/api/command', {cmd}, 'Command acknowledged: ' + cmd + '.');
   } finally {
     busy = false;
     updateButtons();
@@ -458,7 +743,8 @@ byId('manual').addEventListener('submit', event => {
   event.preventDefault();
   command('SET ' + byId('lamp-select').value + ' ' + byId('brightness').value);
 });
-byId('auto').addEventListener('click', () => command('AUTO'));
+byId('auto').addEventListener('click', () => { if (boardMode !== 'auto') command('AUTO'); });
+byId('fault-lamp').addEventListener('change', updateButtons);
 byId('scene-light').addEventListener('change', () => updateSceneLabel(window.streetTwinState?.sample));
 byId('capture-dark').addEventListener('click', () => startCapture('dark'));
 byId('capture-bright').addEventListener('click', () => startCapture('bright'));
@@ -469,11 +755,16 @@ byId('thresholds').addEventListener('submit', event => {
   if (low >= high) { feedback('The lower ADC threshold must be below the upper threshold.', true); return; }
   command('THRESH ' + low + ' ' + high);
 });
-byId('fault-form').addEventListener('submit', event => {
-  event.preventDefault();
-  send('/api/fault', {lamp: Number(byId('fault-lamp').value)}, 'Simulated fault added.');
-});
-byId('clear-fault').addEventListener('click', () => send('/api/fault', {lamp: 0}, 'Simulated fault cleared.'));
+async function changeFault(lamp) {
+  if (busy || !live) return;
+  busy=true;updateButtons();
+  try { await send('/api/fault',{lamp},lamp?'Failure test started for Lamp ' + lamp + '. Check the test status.':'Virtual lamp restored. Check the current readings.'); }
+  finally {busy=false;updateButtons();}
+}
+byId('fault-form').addEventListener('submit', event => {event.preventDefault();changeFault(Number(byId('fault-lamp').value));});
+byId('clear-fault').addEventListener('click',()=>changeFault(0));
+document.querySelector('.export').addEventListener('click',event=>{if(!csvAvailable)event.preventDefault();});
+document.querySelectorAll('[data-sim]').forEach(button => button.addEventListener('click', () => command(button.dataset.sim)));
 byId('brightness').addEventListener('input', event => write('brightness-value', event.target.value + '%'));
 
 function estimate() {
@@ -492,6 +783,52 @@ function estimate() {
 }
 ['hours', 'watts', 'duty'].forEach(id => byId(id).addEventListener('input', estimate));
 window.addEventListener('resize', drawHistory);
+
+function enhanceSelects() {
+  let active=null;
+  const controls=[];
+  function close(restore=false){if(!active)return;const {button,popup}=active;popup.hidden=true;button.setAttribute('aria-expanded','false');active=null;if(restore&&!button.disabled)button.focus();}
+  function place(c){const r=c.button.getBoundingClientRect();const width=Math.min(Math.max(r.width,170),innerWidth-16);const h=Math.min(c.popup.scrollHeight,260);const below=innerHeight-r.bottom-8, above=r.top-8;const up=below<h&&above>below;const available=Math.max(60,up?above:below);Object.assign(c.popup.style,{width:width+'px',left:Math.max(8,Math.min(r.left,innerWidth-width-8))+'px',maxHeight:Math.min(260,available)+'px',top:up?'auto':r.bottom+5+'px',bottom:up?innerHeight-r.top+5+'px':'auto'});}
+  function sync(c){const option=c.select.selectedOptions[0];c.label.textContent=option?option.textContent:'';c.button.setAttribute('aria-label',c.popup.getAttribute('aria-label')+': '+c.label.textContent);c.button.disabled=c.select.disabled;c.options.forEach((b,i)=>{b.setAttribute('aria-selected',String(c.select.selectedIndex===i));b.disabled=c.select.options[i].disabled;});if(c.button.disabled&&active===c)close();}
+  function choose(c,index){if(c.select.disabled||c.select.options[index].disabled)return;const changed=c.select.selectedIndex!==index;c.select.selectedIndex=index;if(changed)c.select.dispatchEvent(new Event('change',{bubbles:true}));sync(c);close(true);}
+  function open(c){if(c.button.disabled)return;if(active===c){close(true);return;}close();active=c;sync(c);c.popup.hidden=false;c.button.setAttribute('aria-expanded','true');place(c);(c.options[c.select.selectedIndex]||c.options[0]).focus();}
+  document.querySelectorAll('select').forEach(select=>{
+    const button=document.createElement('button');button.type='button';button.className='secondary select-trigger';button.setAttribute('aria-haspopup','listbox');button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls',select.id+'-options');button.setAttribute('aria-label',select.getAttribute('aria-label')||select.labels?.[0]?.textContent?.trim()||select.id);
+    const label=document.createElement('span');label.className='select-label';button.appendChild(label);
+    const popup=document.createElement('div');popup.className='select-popup';popup.id=select.id+'-options';popup.hidden=true;popup.setAttribute('role','listbox');popup.setAttribute('aria-label',button.getAttribute('aria-label'));
+    const c={select,button,label,popup,options:[]};
+    [...select.options].forEach((option,i)=>{const b=document.createElement('button');b.type='button';b.className='select-option';b.textContent=option.textContent;b.setAttribute('role','option');b.tabIndex=-1;b.addEventListener('click',()=>choose(c,i));popup.appendChild(b);c.options.push(b);});
+    select.after(button);document.body.appendChild(popup);select.classList.add('enhanced-native');
+    select.addEventListener('change',()=>sync(c));button.addEventListener('click',()=>open(c));button.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();open(c);}});
+    popup.addEventListener('keydown',e=>{const idx=c.options.indexOf(document.activeElement);if(e.key==='Escape'){e.preventDefault();close(true);return;}if(e.key==='Tab'){close();button.focus();return;}let next=idx;if(e.key==='ArrowDown')next=(idx+1)%c.options.length;else if(e.key==='ArrowUp')next=(idx+c.options.length-1)%c.options.length;else if(e.key==='Home')next=0;else if(e.key==='End')next=c.options.length-1;else if(e.key.length===1&&e.key!==' '){const found=c.options.findIndex(b=>b.textContent.toLowerCase().startsWith(e.key.toLowerCase()));if(found>=0)next=found;else return;}else return;e.preventDefault();c.options[next].focus();});
+    controls.push(c);sync(c);
+  });
+  document.addEventListener('pointerdown',e=>{if(active&&!active.button.contains(e.target)&&!active.popup.contains(e.target))close();});
+  window.addEventListener('resize',()=>{if(active)place(active);});
+  window.addEventListener('scroll',e=>{if(active&&!active.popup.contains(e.target))place(active);},true);
+  dropdownSync=()=>controls.forEach(sync);
+}
+enhanceSelects();
+updateButtons();
+(() => {
+  const viewport = byId('street-viewport');
+  const footer = document.querySelector('.scene-footer');
+  let frame = 0;
+  const fit = () => {
+    frame = 0;
+    const top = viewport.getBoundingClientRect().top + window.scrollY;
+    const available = Math.floor(window.innerHeight - top - footer.offsetHeight - 12);
+    viewport.style.setProperty('--scene-fit', Math.max(200, available) + 'px');
+  };
+  const schedule = () => { if (!frame) frame = requestAnimationFrame(fit); };
+  if (typeof ResizeObserver !== 'undefined') {
+    const observer = new ResizeObserver(schedule);
+    for (const el of document.querySelectorAll('.top,.heading,.scene-bar,.scene-footer,#simulation-banner,#alarm')) observer.observe(el);
+  }
+  window.addEventListener('resize', schedule);
+  schedule();
+})();
+
 estimate();
 refresh();
 </script>

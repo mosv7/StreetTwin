@@ -97,10 +97,16 @@ def provision(port):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
-    parser.add_argument("--port",default="COM5")
+    parser.add_argument("--port",help="ESP32 serial port; auto-detect if omitted")
     parser.add_argument("--join",action="store_true",help="Reconnect the PC to the configured project AP")
     args=parser.parse_args()
     if args.join:
         join_windows_ap(config())
     else:
+        if not args.port:
+            from serial.tools import list_ports
+            candidates = [p.device for p in list_ports.comports() if p.vid in {0x1A86, 0x10C4, 0x0403}]
+            if len(candidates) != 1:
+                parser.error("Select the ESP32 explicitly with --port COMx.")
+            args.port = candidates[0]
         provision(args.port)

@@ -38,6 +38,8 @@ if ($NodeRed) {
     return
 }
 if (!$SetupWifi -and (Test-StreetTwin)) {
+    $running = Invoke-RestMethod "$bridgeUrl/api/state" -TimeoutSec 2
+    if ($running.simulation -eq $true) { throw 'A simulation session is running. Close Start-Simulation first, then start the real ESP32 session.' }
     Start-Process "$bridgeUrl/"
     return
 }
