@@ -6,13 +6,17 @@ In automatic mode, the lamps turn off during the day. At night, they run at 25% 
 
 ## Dashboard previews
 
-### Daytime
+### Offline simulation
 
-![StreetTwin dashboard in Day preview, showing the residential street with all three lamps off.](docs/images/dashboard-day-preview.png)
+![StreetTwin dashboard showing the nighttime neighborhood in offline simulation mode.](docs/images/dashboard-simulation-preview.png)
 
-### Nighttime
+### Virtual board controls
 
-![StreetTwin dashboard in Night preview, showing the three lamps casting pools of light on the road.](docs/images/dashboard-night-preview.png)
+![Virtual StreetTwin controls for manual brightness, day and night, motion, and lamp fault simulation.](docs/images/virtual-board-controls.png)
+
+### Virtual current monitoring
+
+![Three lamp current estimates plotted over time in the StreetTwin dashboard.](docs/images/virtual-current-chart.png)
 
 ## Run on Windows
 
