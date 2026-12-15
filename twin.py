@@ -14,18 +14,17 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-import paho.mqtt.client as mqtt
-import serial
-from amqtt.broker import Broker
-from serial.tools import list_ports
-from wireless import PROFILE, config as wireless_config
+from virtual_current import VirtualCurrentMonitor
+
+# Hardware dependencies are loaded only in live mode.
 
 ROOT = Path(__file__).resolve().parent
 TOPIC = "course/team1/street25"
 WATTS = [3.3 * (3.3 - vf) / 220 for vf in (2.0, 2.1, 2.2)]
 FIELDS = ["utc", "seq", "ms", "ldr", "motion", "night", "mode", "duty1",
           "duty2", "duty3", "interval_s", "energy_wh", "baseline_wh", "saved_pct",
-          "raw_adc", "low", "high", "transport"]
+          "raw_adc", "low", "high", "transport", "current_source", "injected_lamp",
+          *[f"lamp{i}_{field}" for i in range(1, 4) for field in ("expected_ma", "simulated_ma", "status")]]
 
 
 def checked_command(cmd):
@@ -64,6 +63,7 @@ class StreetTwin:
         self.pending_id = None
         self.sample = self.previous = self.last_seen = self.alarm = None
         self.last_tick = 0.0
+        self.virtual = VirtualCurrentMonitor()
         self.history = deque(maxlen=120)
         self.per_lamp = [0.0] * 3
         self.baseline = 0.0
@@ -73,6 +73,12 @@ class StreetTwin:
         self.writer = csv.writer(self.file)
         self.writer.writerow(FIELDS)
         self.file.flush()
+        self.fault_path = self.path.with_name(self.path.stem + "-faults.csv")
+        with self.fault_path.open("x", newline="", encoding="utf-8") as f:
+            csv.writer(f).writerow(["utc", "lamp", "event", "expected_ma", "simulated_ma", "source"])
+
+    def transport(self):
+        return "Wi-Fi / MQTT" if self.radio else "USB serial"
 
     def publish(self, suffix, payload):
         self.client.publish(TOPIC + "/" + suffix, json.dumps(payload, allow_nan=False))
@@ -90,9 +96,11 @@ class StreetTwin:
     def state(self):
         with self.lock:
             return dict(connected=self.live(), port=self.port, sample=self.sample,
-                        transport="Wi-Fi / MQTT" if self.radio else "USB serial",
-                        last_seen=self.last_seen, energy=self.energy(),
-                        history=list(self.history), alarm=self.alarm)
+                        transport=self.transport(),
+                        simulation=False, last_seen=self.last_seen, energy=self.energy(),
+                        history=list(self.history), alarm=self.alarm if self.live() else None,
+                        virtual_current=self.virtual.readings if self.live() else [],
+                        injected_lamp=self.virtual.injected, fault_history=list(self.virtual.events))
 
     def store(self, s):
         with self.lock:
@@ -108,17 +116,29 @@ class StreetTwin:
             self.last_tick = time.monotonic()
             self.last_seen = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
             self.previous = self.sample = s
-            self.history.append(dict(ldr=s["ldr"], duty=s["duty"]))
+            events = self.virtual.sample(s["duty"], self.last_seen)
+            self.alarm = self.virtual.alarm()
+            readings = self.virtual.readings
+            self.history.append(dict(t=self.last_tick, ldr=s["ldr"], duty=s["duty"],
+                                     current_ma=[r["simulated_ma"] for r in readings]))
+            if events:
+                with self.fault_path.open("a", newline="", encoding="utf-8") as f:
+                    writer = csv.writer(f)
+                    for event in events:
+                        writer.writerow([event[k] for k in ("utc", "lamp", "event", "expected_ma", "simulated_ma", "source")])
+                        self.publish("alarm", {**event, "simulated": True, "active": event["event"] == "DETECTED"})
             e = self.energy()
             self.writer.writerow([self.last_seen, s["seq"], s["ms"], s["ldr"],
                                   int(s["motion"]), int(s["night"]), s["mode"], *s["duty"],
                                   dt, e["wh"], e["baseline_wh"], e["saved_pct"],
                                   s.get("raw"),s.get("low"),s.get("high"),
-                                  "Wi-Fi / MQTT" if self.radio else "USB serial"])
+                                  self.transport(), "SIMULATED", self.virtual.injected,
+                                  *[r[field] for r in readings for field in ("expected_ma", "simulated_ma", "status")]])
             self.file.flush()
         self.publish("telemetry", s)
         self.publish("twin/predict", dict(**e, full_on_w=WATTS,
-                     next_hour_wh_if_unchanged=sum(w*d/100 for w,d in zip(WATTS,s["duty"]))))
+                     next_hour_wh_if_unchanged=sum(w*d/100 for w,d in zip(WATTS,s["duty"])),
+                     virtual_current=readings, current_source="SIMULATED"))
 
     def receive(self):
         while not self.stop.is_set():
@@ -199,9 +219,7 @@ class StreetTwin:
 
     def fault(self, lamp):
         with self.lock:
-            self.alarm = (dict(simulated=True, lamp=lamp,
-                               message=f"Simulated open circuit at lamp {lamp}") if lamp else None)
-            self.publish("alarm", {"simulated": True, "lamp": lamp, "active": bool(lamp)})
+            self.virtual.injected = lamp  # Detection happens on the next fresh telemetry sample.
         return dict(ok=True)
 
 
@@ -263,6 +281,12 @@ class Web(BaseHTTPRequestHandler):
 
 
 async def run(args):
+    global mqtt, serial
+    import paho.mqtt.client as mqtt
+    import serial
+    from amqtt.broker import Broker
+    from serial.tools import list_ports
+    from wireless import PROFILE, config as wireless_config
     net = wireless_config() if PROFILE.exists() and not args.usb else None
     if not net and not args.port:
         candidates = [p.device for p in list_ports.comports() if p.vid in {0x1A86,0x10C4,0x0403}]
@@ -334,5 +358,11 @@ if __name__ == "__main__":
     parser.add_argument("--http", type=int, default=8765)
     parser.add_argument("--mqtt", type=int, default=1883)
     parser.add_argument("--data", type=Path, default=ROOT/"data")
+    parser.add_argument("--simulate", action="store_true", help="Offline virtual board, no hardware or MQTT")
     logging.basicConfig(level=logging.WARNING)
-    asyncio.run(run(parser.parse_args()))
+    args = parser.parse_args()
+    if args.simulate:
+        from simulation import run_simulation
+        run_simulation(args, StreetTwin, Web)
+    else:
+        asyncio.run(run(args))
