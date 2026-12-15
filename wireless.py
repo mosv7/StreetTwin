@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import secrets
+import socket
 import subprocess
 import tempfile
 import time
@@ -69,6 +70,25 @@ def join_windows_ap(cfg):
     subprocess.run(["netsh","wlan","connect",f"name={cfg['ssid']}"],check=True)
 
 
+def reconnect():
+    if not PROFILE.exists():
+        return False
+    cfg = config()
+    for attempt in range(9):
+        try:
+            with socket.create_connection((cfg["address"], 1883), timeout=.5):
+                return True
+        except OSError:
+            if attempt == 0:
+                # Only reconnect the configured board if its SSID is visible.
+                scan = subprocess.run(["netsh", "wlan", "show", "networks"], capture_output=True)
+                if cfg["ssid"].encode() not in scan.stdout:
+                    return False
+                subprocess.run(["netsh", "wlan", "connect", "name=" + cfg["ssid"]], capture_output=True)
+            time.sleep(.45)
+    return False
+
+
 def provision(port):
     cfg = config() if PROFILE.exists() else new_config()
     frame = "HOSTAP "+" ".join(cfg[k].encode().hex() for k in ("ssid","wifi","user","password"))
@@ -99,7 +119,10 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--port",help="ESP32 serial port; auto-detect if omitted")
     parser.add_argument("--join",action="store_true",help="Reconnect the PC to the configured project AP")
+    parser.add_argument("--reconnect", action="store_true", help="Try the paired ESP32 before USB fallback")
     args=parser.parse_args()
+    if args.reconnect:
+        raise SystemExit(0 if reconnect() else 1)
     if args.join:
         join_windows_ap(config())
     else:

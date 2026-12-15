@@ -2,7 +2,6 @@
 import threading
 import time
 from http.server import ThreadingHTTPServer
-import webbrowser
 
 
 class NullClient:
@@ -17,6 +16,7 @@ def run_simulation(args, base, web):
             self.night = True
             self.motion_until = 0.0
             self.overrides = [None] * 3
+            self.fault_lamp = 0
             self.low, self.high = 35, 100
             self.sequence = 0
             self.started = time.monotonic()
@@ -45,6 +45,8 @@ def run_simulation(args, base, web):
                     return dict(ok=False, error='Invalid simulation command')
                 elif cmd == 'AUTO':
                     self.overrides = [None] * 3
+                elif cmd.startswith('FAULT '):
+                    self.fault_lamp = int(cmd.split()[1])
                 elif cmd.startswith('SET '):
                     _, lamp, duty = cmd.split()
                     self.overrides[int(lamp)-1] = int(duty)
@@ -59,13 +61,17 @@ def run_simulation(args, base, web):
                     now = time.monotonic()
                     motion = now < self.motion_until
                     auto = 0 if not self.night else (100 if motion else 25)
-                    duties = [auto if d is None else d for d in self.overrides]
+                    targets = [auto if d is None else d for d in self.overrides]
+                    duties = targets.copy()
+                    if self.fault_lamp:
+                        duties[self.fault_lamp - 1] = 0
                     light = max(0, self.low-10) if self.night else min(4095, self.high+100)
                     self.sequence += 1
                     self.store(dict(type='telemetry', seq=self.sequence, ms=int((now-self.started)*1000),
                                     ldr=light, raw=light, low=self.low, high=self.high,
                                     motion=motion, night=self.night,
-                                    mode='manual' if any(d is not None for d in self.overrides) else 'auto', duty=duties))
+                                    mode='manual' if any(d is not None for d in self.overrides) else 'auto',
+                                    duty=duties, target=targets, fault=self.fault_lamp))
                 self.stop.wait(.5)
 
     twin = SimulatedTwin()

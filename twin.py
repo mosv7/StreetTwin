@@ -24,13 +24,14 @@ WATTS = [3.3 * (3.3 - vf) / 220 for vf in (2.0, 2.1, 2.2)]
 FIELDS = ["utc", "seq", "ms", "ldr", "motion", "night", "mode", "duty1",
           "duty2", "duty3", "interval_s", "energy_wh", "baseline_wh", "saved_pct",
           "raw_adc", "low", "high", "transport", "current_source", "injected_lamp",
+          "target1", "target2", "target3",
           *[f"lamp{i}_{field}" for i in range(1, 4) for field in ("expected_ma", "simulated_ma", "status")]]
 
 
 def checked_command(cmd):
     if not isinstance(cmd, str):
         return False
-    if cmd == "AUTO":
+    if cmd == "AUTO" or re.fullmatch(r"FAULT [0-3]", cmd):
         return True
     if re.fullmatch(r"SET [123] [0-9]{1,3}", cmd):
         return int(cmd.split()[-1]) <= 100
@@ -43,6 +44,14 @@ def checked_command(cmd):
 def valid_sample(s):
     def uint(value, high):
         return type(value) is int and 0 <= value <= high
+    if "fault" in s or "target" in s:
+        fault, target = s.get("fault"), s.get("target")
+        if not uint(fault, 3) or not isinstance(target, list) or len(target) != 3:
+            return False
+        if not all(uint(d, 100) for d in target):
+            return False
+        if s.get("duty") != [0 if i == fault else d for i, d in enumerate(target, 1)]:
+            return False
     return (s.get("type") == "telemetry" and uint(s.get("ldr"), 4095)
             and all(uint(s.get(k), 0xffffffff) for k in ("seq", "ms"))
             and all(s.get(k) in (0, 1) for k in ("motion", "night"))
@@ -56,7 +65,8 @@ class StreetTwin:
         self.client = client
         self.radio = radio
         self.lock = threading.RLock()
-        self.command_lock = threading.Lock()
+        self.command_lock = threading.RLock()
+        self.updated = threading.Condition(self.lock)
         self.ack = threading.Event()
         self.stop = threading.Event()
         self.pending = self.reply = self.device = None
@@ -116,7 +126,10 @@ class StreetTwin:
             self.last_tick = time.monotonic()
             self.last_seen = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
             self.previous = self.sample = s
-            events = self.virtual.sample(s["duty"], self.last_seen)
+            self.virtual.injected = s.get("fault", 0)
+            targets = s.get("target", s["duty"])
+            events = self.virtual.sample(targets, self.last_seen)
+            self.updated.notify_all()
             self.alarm = self.virtual.alarm()
             readings = self.virtual.readings
             self.history.append(dict(t=self.last_tick, ldr=s["ldr"], duty=s["duty"],
@@ -132,7 +145,7 @@ class StreetTwin:
                                   int(s["motion"]), int(s["night"]), s["mode"], *s["duty"],
                                   dt, e["wh"], e["baseline_wh"], e["saved_pct"],
                                   s.get("raw"),s.get("low"),s.get("high"),
-                                  self.transport(), "SIMULATED", self.virtual.injected,
+                                  self.transport(), "SIMULATED", self.virtual.injected, *targets,
                                   *[r[field] for r in readings for field in ("expected_ma", "simulated_ma", "status")]])
             self.file.flush()
         self.publish("telemetry", s)
@@ -218,9 +231,22 @@ class StreetTwin:
                             else "ESP32 acknowledgement missing")
 
     def fault(self, lamp):
-        with self.lock:
-            self.virtual.injected = lamp  # Detection happens on the next fresh telemetry sample.
-        return dict(ok=True)
+        with self.command_lock:
+            with self.lock:
+                if not self.live() or not self.sample:
+                    return dict(ok=False, error="Waiting for the board to reconnect.")
+                if "fault" not in self.sample:
+                    return dict(ok=False, error="Update the ESP32 firmware to enable lamp tests.")
+                previous = self.sample
+            result = self.command(f"FAULT {lamp}")
+            if not result["ok"]:
+                return result
+            with self.updated:
+                confirmed = self.updated.wait_for(
+                    lambda: self.sample is not previous and self.sample.get("fault") == lamp, timeout=2)
+                if not confirmed:
+                    return dict(ok=False, error="Output unconfirmed. Check the latest board readings.")
+                return dict(ok=True, lamp=lamp, duty=self.sample["duty"])
 
 
 class Web(BaseHTTPRequestHandler):
@@ -271,7 +297,8 @@ class Web(BaseHTTPRequestHandler):
             value = twin.command(body.get("cmd"))
             self.result(value, 200 if value["ok"] else 409)
         elif self.path == "/api/fault" and type(body.get("lamp")) is int and 0 <= body["lamp"] <= 3:
-            self.result(twin.fault(body["lamp"]))
+            value = twin.fault(body["lamp"])
+            self.result(value, 200 if value["ok"] else 409)
         else:
             self.result({"ok": False, "error": "Invalid route or lamp"}, 400)
 

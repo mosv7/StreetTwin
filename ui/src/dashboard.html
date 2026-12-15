@@ -55,6 +55,8 @@ h3 { margin:0; font-size:16px }
 #street-viewport { width:100%; height:clamp(420px,43vw,555px); position:relative; overflow:hidden }
 #street-viewport canvas { display:block; width:100%; height:100% }
 .scene-motion { position:absolute; bottom:14px; left:16px; background:#133f38; color:#efffda; border:1px solid #a1ba9c; border-radius:20px; padding:6px 13px; font-size:13px; font-weight:650; pointer-events:none }
+.lamp-alert { position:absolute; transform:translate(-50%,-100%); border-radius:7px; background:#a01e35; color:white; font:600 12px/1.4 "Segoe UI",sans-serif; padding:5px 9px; white-space:nowrap; box-shadow:0 2px 7px #18060947; pointer-events:none }
+.lamp-alert::after { content:""; position:absolute; left:50%; top:100%; transform:translateX(-50%); border:6px solid transparent; border-top-color:#a01e35 }
 .scene-fallback { position:absolute; inset:0; z-index:-1; display:grid; place-items:center; background:#dbe5d6; color:#19483d }
 .scene:has(canvas) .scene-fallback { display:none }
 .fallback-plan { width:min(575px,84%); border:1px solid #8ea894; border-radius:13px; padding:26px; background:repeating-linear-gradient(90deg,transparent 0 24px,#779d782e 25px),repeating-linear-gradient(0deg,#e6ecdc 0 24px,#779d782e 25px); text-align:center }
@@ -319,7 +321,7 @@ main{padding-top:14px}.heading{margin-bottom:10px;align-items:center}h1{font-siz
 <section class="panel" aria-labelledby="trend-title">
 <div class="body trend"><div class="line"><h2 id="trend-title">Recent lamp duty</h2><small>0–100% PWM</small></div><canvas id="history" role="img" aria-label="Recent PWM duty for lamps 1, 2 and 3"></canvas><p class="chart-legend" aria-label="Lamp legend"><span><i aria-hidden="true"></i>Lamp 1</span><span><i aria-hidden="true"></i>Lamp 2</span><span><i aria-hidden="true"></i>Lamp 3</span></p><p id="chart-key" class="chart-note">Waiting for telemetry.</p></div>
 </section>
-<section class="panel" aria-labelledby="current-title"><div class="body trend"><div class="line"><h2 id="current-title">Virtual current monitoring</h2><small>SIMULATED · 0–6 mA</small></div><canvas id="current-history" role="img" aria-label="Simulated current for three lamps"></canvas><p class="chart-legend" aria-label="Lamp legend"><span><i aria-hidden="true"></i>Lamp 1</span><span><i aria-hidden="true"></i>Lamp 2</span><span><i aria-hidden="true"></i>Lamp 3</span></p><p class="chart-note" id="current-key">Waiting for telemetry.</p><p id="injected-status">No injected fault.</p><p>Current values are model estimates, not physical measurements. The 3D street and energy estimate still follow reported PWM.</p></div></section>
+<section class="panel" aria-labelledby="current-title"><div class="body trend"><div class="line"><h2 id="current-title">Virtual current monitoring</h2><small>SIMULATED · 0–6 mA</small></div><canvas id="current-history" role="img" aria-label="Simulated current for three lamps"></canvas><p class="chart-legend" aria-label="Lamp legend"><span><i aria-hidden="true"></i>Lamp 1</span><span><i aria-hidden="true"></i>Lamp 2</span><span><i aria-hidden="true"></i>Lamp 3</span></p><p class="chart-note" id="current-key">Waiting for telemetry.</p><p id="injected-status">No injected fault.</p><p>Current is estimated. The street and energy chart follow applied PWM.</p></div></section>
 <section class="panel" aria-labelledby="energy-title">
 <div class="panel-head"><h2 id="energy-title">Session energy</h2><small>PWM-based estimate</small></div>
 <dl class="readings en-reading">
@@ -344,13 +346,13 @@ main{padding-top:14px}.heading{margin-bottom:10px;align-items:center}h1{font-siz
 <p class="control-help environment-note">Colored Day/Night shows the current environment. Motion lights up only while detected. In Auto: day 0% · night 25% · night + motion 100%.</p>
 </div>
 <section class="control-group fault-test" aria-labelledby="fault-test-title">
-<div class="control-group-heading"><span class="control-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v4m0 3h.01"/></svg></span><div><h3 id="fault-test-title">Test lamp failure</h3><p class="control-help">Virtual current sensor · simulation only</p></div></div>
+<div class="control-group-heading"><span class="control-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v4m0 3h.01"/></svg></span><div><h3 id="fault-test-title">Test lamp failure</h3><p class="control-help"><span id="fault-scope">Output test</span></p></div></div>
 <form id="fault-form">
 <p class="control-help">1. Make sure a lamp is on (PWM above 0%).<br>2. Select a lamp and simulate a failure.<br>3. Check Fault history, then restore the lamp.</p>
 <div class="line fault-picker"><label for="fault-lamp">Lamp to test</label><select id="fault-lamp" aria-label="Lamp to test"><option value="1">Lamp 1</option><option value="2">Lamp 2</option><option value="3">Lamp 3</option></select></div>
 <div class="actions fault-actions"><button class="secondary" id="inject-fault" disabled>Simulate failure</button><button class="secondary" id="clear-fault" type="button" disabled>Restore lamp</button></div>
 <p id="fault-test-state" class="test-state" data-state="idle" role="status" aria-live="polite">Waiting for telemetry.</p>
-<p class="control-help fault-note">This changes virtual current only. Real LEDs and the 3D street keep their reported PWM.</p>
+<p class="control-help fault-note" id="fault-note">Waiting for the board.</p>
 </form>
 </section>
 <details class="advanced-control control-group"><summary>Advanced: light sensor settings</summary>
@@ -558,10 +560,14 @@ function showState(state, apiReachable = true) {
   const alarm = state.alarm;
   const virtual = Array.isArray(state.virtual_current) ? state.virtual_current : [];
   faultReadings = virtual;
+  write('fault-scope', isSimulation ? 'Virtual lamp test' : 'Physical LED test');
+  write('fault-note', isSimulation
+    ? 'Offline mode changes the virtual lamps only.'
+    : 'The selected LED and its 3D lamp turn off together. Restore lamp resumes the current Auto or Manual setting.');
   byId('simulation-banner').classList.toggle('hidden', !state.simulation);
   byId('simulation-controls').classList.toggle('hidden', !state.simulation);
   write('controls-title', state.simulation ? 'Virtual board controls' : 'Board controls');
-  write('injected-status', state.injected_lamp ? 'Injected open circuit: Lamp ' + state.injected_lamp + (live ? '' : ' · awaiting fresh telemetry') : 'No injected fault.');
+  write('injected-status', state.injected_lamp ? 'Output disabled by test · Lamp ' + state.injected_lamp + (live ? '' : ' · awaiting fresh telemetry') : 'No injected fault.');
   const events = Array.isArray(state.fault_history) ? state.fault_history : [];
   const log = byId('fault-log');
   log.replaceChildren();
@@ -597,15 +603,19 @@ function showState(state, apiReachable = true) {
   byId('low').placeholder = reportedThresholds ? sample.low : '35';
   byId('high').placeholder = reportedThresholds ? sample.high : '100';
   byId('alarm').classList.toggle('hidden', !alarm);
-  write('alarm', alarm ? 'Simulated fault · ' + lampLabel + (alarm.message || 'Demonstration alert active.') : '');
+  write('alarm', alarm ? lampLabel + 'Failure test · Target ' + sample.target[faultLamp - 1] + '% · Output 0% · ' +
+    (isSimulation ? 'Virtual lamp off' : 'ESP32 output disabled') : '');
   lampElements.forEach((element, lamp) => {
     const duty = sample?.duty?.[lamp];
     element.dataset.lit = Number.isFinite(duty) && duty > 0;
-    element.dataset.fault = Boolean(alarm) && faultLamp === lamp + 1;
+    const testing = live && injectedLamp === lamp + 1;
+    element.dataset.fault = testing;
     element.style.setProperty('--light', Number.isFinite(duty) ? duty / 100 : 0);
     const lampState = element.querySelector('.lamp-state');
     const label = Number.isFinite(duty) ? (live ? 'PWM duty' : 'Last reported duty') : 'Awaiting telemetry';
-    if (lampState) lampState.textContent = Boolean(alarm) && faultLamp === lamp + 1 ? 'Simulated fault detected' : label;
+    if (lampState) lampState.textContent = testing
+      ? 'Test off · Target ' + sample.target[lamp] + '% · Output 0%'
+      : label;
     const v = virtual[lamp];
     element.querySelector('.current-reading').textContent = v ? `Expected ${v.expected_ma.toFixed(2)} mA · Simulated ${v.simulated_ma.toFixed(2)} mA · ${v.status}` : 'Virtual current: awaiting fresh telemetry';
     element.querySelector('strong').textContent = Number.isFinite(duty) ? duty + '%' : '—';
@@ -712,7 +722,7 @@ async function send(path, data, label) {
     const result = await response.json();
     if (!response.ok || result.ok === false) throw new Error(result.error || 'Request failed.');
     if (path === '/api/command' && result.ok !== true) throw new Error('Board acknowledgement unavailable.');
-    if (path === '/api/command') {
+    if (path === '/api/command' || path === '/api/fault') {
       const sceneSelect = byId('scene-light');
       if (sceneSelect.value !== 'live') {
         sceneSelect.value = 'live';
@@ -758,7 +768,7 @@ byId('thresholds').addEventListener('submit', event => {
 async function changeFault(lamp) {
   if (busy || !live) return;
   busy=true;updateButtons();
-  try { await send('/api/fault',{lamp},lamp?'Failure test started for Lamp ' + lamp + '. Check the test status.':'Virtual lamp restored. Check the current readings.'); }
+  try { await send('/api/fault',{lamp},lamp?'Lamp ' + lamp + ' output disabled for testing.':'Lamp restored to its current brightness setting.'); }
   finally {busy=false;updateButtons();}
 }
 byId('fault-form').addEventListener('submit', event => {event.preventDefault();changeFault(Number(byId('fault-lamp').value));});

@@ -87,6 +87,7 @@ void onCommand(char* topic, void* payload, size_t length) {
         }
         snprintf(command.line, sizeof(command.line), "%s %d %d", name, first.as<int>(), second.as<int>());
     } else if (std::strncmp(name, "SET ", 4) == 0 ||
+               std::strncmp(name, "FAULT ", 6) == 0 ||
                std::strncmp(name, "THRESH ", 7) == 0 ||
                std::strcmp(name, "AUTO") == 0) {
         if (strlcpy(command.line, name, sizeof(command.line)) >= sizeof(command.line)) {

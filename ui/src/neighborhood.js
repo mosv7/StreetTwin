@@ -305,6 +305,12 @@ function createNeighborhood(renderer) {
     });
     sky.position.copy(camera.position);
     renderer.render(scene,camera);
+    if (markedLamp) {
+      const point = lamps[markedLamp - 1].light.position.clone().project(camera);
+      marker.style.left = clamp((point.x + 1) * viewport.clientWidth / 2, 56, viewport.clientWidth - 56) + 'px';
+      marker.style.top = Math.max(30, (1 - point.y) * viewport.clientHeight / 2 - 12) + 'px';
+      marker.hidden = Math.abs(point.x) > 1 || Math.abs(point.y) > 1;
+    }
     if(night!==wanted || levels.some((v,i)=>v!==wantedLevels[i])) invalidate();
   }
   function invalidate() {
@@ -313,9 +319,21 @@ function createNeighborhood(renderer) {
   const activity=document.createElement('span');
   activity.className='scene-motion';activity.textContent='●  Motion detected';activity.hidden=true;
   viewport.parentElement.appendChild(activity);
+  const marker = document.createElement('span');
+  marker.className = 'lamp-alert';
+  marker.hidden = true;
+  viewport.appendChild(marker);
+  let markedLamp = 0;
   function applyState() {
     const {sample,live}=window.streetTwinState||{};
     const preset=lighting.value;
+    const fault = live && preset === 'live' ? sample?.fault || 0 : 0;
+    if (fault !== markedLamp) {
+      markedLamp = fault;
+      marker.hidden = !fault;
+      marker.textContent = 'Lamp ' + fault + ' · Test off';
+      invalidate();
+    }
     const targetNight=preset==='live'?Number(!!sample?.night):Number(preset==='night');
     const targetLevels=lamps.map((_,i)=>preset==='live'?clamp(Number(sample?.duty?.[i])||0,0,100)/100:targetNight*.85);
     activity.hidden=!(preset==='live' && live && sample?.motion);

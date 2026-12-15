@@ -27,6 +27,11 @@ public:
     }
 
     bool command(const char* line) {
+        if (std::strncmp(line, "FAULT ", 6) == 0) {
+            if (line[6] < '0' || line[6] > '3' || line[7] != '\0') return false;
+            faultLamp_ = line[6] - '0';
+            return true;
+        }
         if (std::strcmp(line, "AUTO") == 0) {
             for (int& overrideDuty : overrides_) overrideDuty = -1;
             return true;
@@ -52,6 +57,12 @@ public:
     }
 
     int duty(unsigned index) const {
+        return index + 1 == faultLamp_ ? 0 : target(index);
+    }
+
+    unsigned faultLamp() const { return faultLamp_; }
+
+    int target(unsigned index) const {
         if (overrides_[index] >= 0) return overrides_[index];
         if (!night_) return 0;
         return motionHeld_ ? 100 : 25;
@@ -99,6 +110,7 @@ private:
     int nightThreshold_ = 35;
     int dayThreshold_ = 100;
     int overrides_[3] = {-1, -1, -1};
+    unsigned faultLamp_ = 0;
     uint32_t lastMotion_ = 0;
     bool motion_ = false;
     bool motionHeld_ = false;

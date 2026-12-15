@@ -14,7 +14,7 @@ Target board is a classic ESP32 Dev Module with 4 MB SPI flash. The ESP32 contro
 
 The board samples the light sensor in 12-bit ADC mode with 0 dB attenuation and reads the PIR every 40 ms. Initial calibration uses provisional counts of 35 for night and 100 for day. Between those thresholds the filter keeps the previous day/night state. At startup it uses the midpoint between the stored thresholds. Automatic lamps run at 0% in daylight, 25% at night when idle, and 100% at night with motion. The motion hold extends 5 seconds beyond the last active PIR sample.
 
-Use `CAL` to read the unfiltered ADC count and current thresholds over USB. Compare covered and illuminated readings on the attached LDR and set thresholds within the measured span. `THRESH` persists calibration in flash. Manual lamp overrides reset on restart.
+Use `CAL` to read the unfiltered ADC count and current thresholds over USB. Compare covered and illuminated readings on the attached LDR and set thresholds within the measured span. `THRESH` persists calibration in flash. Manual lamp overrides and active fault tests reset on restart. The controller keeps calculating each target during a test. Only the selected PWM output is suppressed.
 
 ## Wi-Fi and broker
 
@@ -38,7 +38,7 @@ USB status is sent every 2 seconds and on `CAL`, with `host` set to `ap`, `sta`,
 The board generates the same telemetry on USB and MQTT about every 500 ms. It reports uptime in milliseconds, filtered and raw ADC counts, live PIR state, day/night state, and three lamp duty percentages.
 
 ```json
-{"type":"telemetry","seq":1,"ms":500,"ldr":24,"raw":24,"low":35,"high":100,"motion":false,"night":true,"mode":"auto","duty":[25,25,25]}
+{"type":"telemetry","seq":1,"ms":500,"ldr":24,"raw":24,"low":35,"high":100,"motion":false,"night":true,"mode":"auto","duty":[25,0,25],"target":[25,25,25],"fault":2}
 ```
 
 | MQTT topic | Direction |
@@ -54,6 +54,8 @@ USB commands are plain text. MQTT accepts the same control string in a JSON `cmd
 | `SET 2 60` | `{"cmd":"SET","lamp":2,"percent":60,"id":"example-1"}` | Override lamp 2 to 60%. Lamp index 1–3 and duty 0–100. Other lamps keep their current overrides or continue in automatic mode. |
 | `AUTO` | `{"cmd":"AUTO"}` | Clear all overrides. |
 | `THRESH 35 100` | `{"cmd":"THRESH","low":35,"high":100}` | Store night and day thresholds with 0 ≤ low < high ≤ 4095. |
+| `FAULT 2` | `{"cmd":"FAULT 2"}` | Disable channel 2 for a failure test. Use 1, 2 or 3 to select a channel. |
+| `FAULT 0` | `{"cmd":"FAULT 0"}` | Release the test and apply the latest targets. |
 | `CAL` | | Request immediate USB status. |
 
 Acknowledgements carry the control command and a Boolean `ok`. For example, the MQTT acknowledgement for `example-1` is `{"type":"ack","cmd":"SET 2 60","ok":true,"id":"example-1"}`. Telemetry reports `mode:"manual"` while any override is active. USB can be disconnected after provisioning if the ESP32 continues receiving power.

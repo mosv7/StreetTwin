@@ -1,75 +1,126 @@
-param([string]$Port, [switch]$NodeRed, [switch]$SetupWifi, [switch]$Usb)
+param(
+    [ValidatePattern('^COM[0-9]+$')][string]$Port,
+    [switch]$NodeRed, [switch]$SetupWifi, [switch]$Usb,
+    [switch]$Simulate, [switch]$Stop, [switch]$NoBrowser
+)
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
+$runtime = Join-Path $PSScriptRoot '.runtime'
+$python = Join-Path $runtime 'python\Scripts\python.exe'
+$gateway = Join-Path $PSScriptRoot 'twin.py'
+$red = Join-Path $runtime 'node_modules\node-red\red.js'
+$profileDir = Join-Path $runtime 'node-red-user'
 $bridgeUrl = 'http://127.0.0.1:8765'
-function Test-StreetTwin {
+$map = 'http://127.0.0.1:1880/streettwin'
+
+function Get-StreetState {
+    if (-not ([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners().Port -contains 8765)) { return }
     try {
         $state = Invoke-RestMethod "$bridgeUrl/api/state" -TimeoutSec 2
-        return $null -ne $state.energy -and $null -ne $state.port
-    } catch { return $false }
+        if ($null -ne $state.energy -and $null -ne $state.simulation) {return $state}
+    } catch { return }
 }
-if ($NodeRed) {
-    if (!(Test-StreetTwin)) { throw 'Start StreetTwin first, then open the Node-RED launcher.' }
-    $map = 'http://127.0.0.1:1880/streettwin'
-    try { $existing = Invoke-WebRequest $map -UseBasicParsing -TimeoutSec 2 } catch { $existing = $null }
-    if ($existing -and $existing.Content.Contains('StreetTwin')) {
-        Start-Process $map
+function Stop-StreetService([int]$ListenerPort, [string]$EntryPoint) {
+    $listener = Get-NetTCPConnection -State Listen -LocalPort $ListenerPort -LocalAddress '127.0.0.1' -ErrorAction SilentlyContinue
+    if (!$listener) { return }
+    $owner = Get-CimInstance Win32_Process -Filter "ProcessId=$($listener.OwningProcess)"
+    if (!$owner -or !$owner.CommandLine.Contains('"' + $EntryPoint + '"')) {
+        throw "Port $ListenerPort belongs to another session. Close that session first."
+    }
+    Stop-Process -Id $owner.ProcessId -ErrorAction Stop
+    Wait-Process -Id $owner.ProcessId -Timeout 5 -ErrorAction SilentlyContinue
+}
+function Start-StreetService($Executable, $Arguments, $Name) {
+    Start-Process -FilePath $Executable -ArgumentList $Arguments -WorkingDirectory $PSScriptRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput "$runtime\$Name.log" -RedirectStandardError "$runtime\$Name-error.log"
+}
+function Start-StreetMap {
+    if (!(Test-Path -LiteralPath $red)) {
+        if (!(Get-Command npm.cmd -ErrorAction SilentlyContinue)) { throw 'Node.js and npm are required for Node-RED.' }
+        & npm.cmd install --prefix $runtime --no-audit --no-fund node-red@5.0.10 | Out-Host
+        if ($LASTEXITCODE) {throw 'Node-RED installation failed.'}
+    }
+    $redRunning = [Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners().Port -contains 1880
+    if (!$redRunning) {
+        New-Item -ItemType Directory -Force -Path $profileDir | Out-Null
+        Copy-Item -LiteralPath 'ui/node-red-flow.json' -Destination (Join-Path $profileDir 'flows.json') -Force
+        $redArgs = '"{0}" --userDir "{1}" --settings "{2}\ui\settings.js"' -f $red,$profileDir,$PSScriptRoot
+        $nodeProcess = Start-StreetService 'node.exe' $redArgs 'red'
+    }
+    for ($i=0; $i -lt 50; $i++) {
+        if ($nodeProcess -and $nodeProcess.HasExited) {break}
+        try {
+            $response = Invoke-WebRequest $map -UseBasicParsing -TimeoutSec 2
+            if ($response.StatusCode -eq 200 -and $response.Content.Contains('StreetTwin')) {return $map}
+        } catch {}
+        Start-Sleep -Milliseconds 250
+    }
+    throw 'Check the Node-RED logs in .runtime or port 1880.'
+}
+
+New-Item -ItemType Directory -Force -Path $runtime | Out-Null
+$running = Get-StreetState
+if ($NodeRed -and $running) { $Simulate = $running.simulation }
+$changeMode = $running -and ($running.simulation -ne $Simulate.IsPresent -or
+    ($Usb -and $running.transport -ne 'USB serial') -or ($Port -and $running.port -ne $Port))
+if ($Stop -or $changeMode -or $SetupWifi) {
+    if ($running) {
+        if ($running.connected -and $running.injected_lamp) {
+            $restore = Invoke-RestMethod "$bridgeUrl/api/fault" -Method Post -Body '{"lamp":0}' -ContentType 'application/json' -TimeoutSec 6
+            if (!$restore.ok) {throw 'Restore the lamp before switching sessions.'}
+        }
+        Stop-StreetService 8765 $gateway
+        $running = $null
+    }
+    if ($Stop) {
+        Stop-StreetService 1880 $red
+        Write-Host 'StreetTwin stopped.'
         return
     }
-    $red = Join-Path $PSScriptRoot '.runtime/node_modules/node-red/red.js'
-    if (!(Test-Path -LiteralPath $red)) {
-        if (!(Get-Command npm.cmd -ErrorAction SilentlyContinue)) { throw 'Install Node.js with npm to use Node-RED.' }
-        & npm.cmd install --prefix .runtime --no-audit --no-fund node-red@5.0.10
-        if ($LASTEXITCODE) { throw 'Node-RED installation failed.' }
-    }
-    $profileDir = Join-Path $PSScriptRoot '.runtime/node-red-user'
-    New-Item -ItemType Directory -Force $profileDir | Out-Null
-    Copy-Item -LiteralPath 'ui/node-red-flow.json' -Destination (Join-Path $profileDir 'flows.json') -Force
-    Write-Host "Opening the Node-RED map at $map. Keep this window open."
-    $process = Start-Process node -ArgumentList @("`"$red`"",'--userDir',"`"$profileDir`"",'--settings',"`"$PSScriptRoot/ui/settings.js`"") -NoNewWindow -PassThru
-    try {
-        for ($i = 0; $i -lt 30 -and !$process.HasExited; $i++) {
-            try { $response = Invoke-WebRequest $map -UseBasicParsing -TimeoutSec 1 } catch { $response = $null }
-            if ($response -and $response.StatusCode -eq 200) { Start-Process $map; break }
-            Start-Sleep -Milliseconds 500
+}
+if (!$running) {
+    if ($Simulate) {
+        $executable = & py -3 -c "import sys; print(sys.executable)"
+        $arguments = '-B -u "{0}" --simulate' -f $gateway
+    } else {
+        if (!(Test-Path -LiteralPath $python)) {
+            & py -3 -m venv "$runtime\python"
+            if ($LASTEXITCODE) {throw 'Install Python 3.13 with the Windows py launcher.'}
         }
-        $process.WaitForExit()
-    } finally { if (!$process.HasExited) { $process.Kill() } }
-    return
-}
-if (!$SetupWifi -and (Test-StreetTwin)) {
-    $running = Invoke-RestMethod "$bridgeUrl/api/state" -TimeoutSec 2
-    if ($running.simulation -eq $true) { throw 'A simulation session is running. Close Start-Simulation first, then start the real ESP32 session.' }
-    Start-Process "$bridgeUrl/"
-    return
-}
-$python = Join-Path $PSScriptRoot '.runtime/python/Scripts/python.exe'
-if (!(Test-Path -LiteralPath $python)) {
-    & py -3 -m venv .runtime/python
-    if ($LASTEXITCODE) { throw 'Python 3.13 with py launcher is required.' }
-}
-& $python -c "import importlib.util as u,sys;sys.exit(int(any(u.find_spec(p) is None for p in ['serial','paho','amqtt'])))"
-if ($LASTEXITCODE) {
-    & $python -m pip install -r requirements.txt
-    if ($LASTEXITCODE) { throw 'Python dependency installation failed.' }
-}
-$arguments = @('-B', 'twin.py')
-if ($SetupWifi) {
-    $argsForSetup = @('-B', 'wireless.py')
-    if ($Port) { $argsForSetup += @('--port', $Port) }
-    & $python @argsForSetup
-    if ($LASTEXITCODE) { throw 'Wi-Fi setup did not complete.' }
-    return
-}
-if ($Usb) { $arguments += '--usb' }
-if ($Port) { $arguments += @('--port', $Port) }
-Write-Host "Opening $bridgeUrl/. Keep this window open while using the board."
-$process = Start-Process $python -ArgumentList $arguments -NoNewWindow -PassThru
-try {
-    for ($i = 0; $i -lt 30 -and !$process.HasExited; $i++) {
-        if (Test-StreetTwin) { Start-Process "$bridgeUrl/"; break }
-        Start-Sleep -Milliseconds 500
+        & $python -c "import importlib.util as u,sys;sys.exit(int(any(u.find_spec(p) is None for p in ['serial','paho','amqtt'])))"
+        if ($LASTEXITCODE) {
+            & $python -m pip install -r requirements.txt
+            if ($LASTEXITCODE) {throw 'Python dependency installation failed.'}
+        }
+        if ($SetupWifi) {
+            $setupArgs = @('-B','wireless.py')
+            if ($Port) {$setupArgs += @('--port',$Port)}
+            & $python @setupArgs
+            if ($LASTEXITCODE) {throw 'Check USB and the ESP32 firmware.'}
+            return
+        }
+        $executable = $python
+        $arguments = '-B -u "{0}"' -f $gateway
+        if ($Usb -or $Port) { $arguments += ' --usb' }
+        if ($Port) { $arguments += " --port $Port" }
+        if (!$Usb -and !$Port) {
+            & $python -B wireless.py --reconnect
+            if ($LASTEXITCODE) { $arguments += ' --usb' }
+        }
     }
-    $process.WaitForExit()
-    if ($process.ExitCode) { throw "StreetTwin exited with code $($process.ExitCode)." }
-} finally { if (!$process.HasExited) { $process.Kill() } }
+    $service = Start-StreetService $executable $arguments 'gateway'
+    for ($i=0; $i -lt 40 -and !$service.HasExited; $i++) {
+        Start-Sleep -Milliseconds 250
+        $running = Get-StreetState
+        if ($running) {break}
+    }
+    if (!$running -or $running.simulation -ne $Simulate.IsPresent) {
+        Get-Content "$runtime\gateway-error.log" -Tail 6
+        throw 'StreetTwin startup failed. Check the board and port 8765.'
+    }
+}
+$url = "$bridgeUrl/"
+if (!$Simulate -or $NodeRed -or (Test-Path -LiteralPath $red)) {
+    try { $url = Start-StreetMap } catch { Write-Warning $_.Exception.Message }
+}
+Write-Host "$($running.transport)  $url"
+if (!$NoBrowser) { Start-Process $url }

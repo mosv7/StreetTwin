@@ -2,7 +2,7 @@
 
 #include "network_config.h"
 
-constexpr size_t telemetryCapacity = 192;
+constexpr size_t telemetryCapacity = 288;
 
 struct NetworkStatus {
     bool configured;

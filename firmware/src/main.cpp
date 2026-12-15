@@ -112,11 +112,13 @@ void publishTelemetry(uint32_t now) {
     char frame[telemetryCapacity]{};
     snprintf(frame, sizeof(frame),
         "{\"type\":\"telemetry\",\"seq\":%lu,\"ms\":%lu,\"ldr\":%d,\"raw\":%d,\"low\":%d,\"high\":%d,"
-        "\"motion\":%s,\"night\":%s,\"mode\":\"%s\",\"duty\":[%d,%d,%d]}",
+        "\"motion\":%s,\"night\":%s,\"mode\":\"%s\",\"duty\":[%d,%d,%d],"
+        "\"target\":[%d,%d,%d],\"fault\":%u}",
         static_cast<unsigned long>(++sequence), static_cast<unsigned long>(now),
         controller.light(), rawLight, controller.low(), controller.high(), controller.motion() ? "true" : "false",
         controller.night() ? "true" : "false", controller.manual() ? "manual" : "auto",
-        controller.duty(0), controller.duty(1), controller.duty(2));
+        appliedDuty[0], appliedDuty[1], appliedDuty[2],
+        controller.target(0), controller.target(1), controller.target(2), controller.faultLamp());
     Serial.print(frame);
     Serial.write('\n');
     queueTelemetry(frame);
