@@ -6,17 +6,28 @@ In automatic mode, the lamps turn off during the day. At night, they run at 25% 
 
 ## Dashboard previews
 
-### Offline simulation
+The offline simulator runs the 3D street without an ESP32. Here the street is quiet at night, so all three lamps run at **25%**.
 
-![StreetTwin dashboard showing the nighttime neighborhood in offline simulation mode.](docs/images/dashboard-simulation-preview.png)
+![StreetTwin in automatic mode at night, with no motion and all three lamps at 25% brightness.](docs/images/dashboard-simulation-preview.png)
 
-### Virtual board controls
+### How the lights respond
 
-![Virtual StreetTwin controls for manual brightness, day and night, motion, and lamp fault simulation.](docs/images/virtual-board-controls.png)
+| Daylight · 0% | Night with motion · 100% |
+| :---: | :---: |
+| ![Daylight with all three street lamps off.](docs/images/dashboard-day-preview.png) | ![The same street at night with motion detected and all three lamps at full brightness.](docs/images/dashboard-night-preview.png) |
 
-### Virtual current monitoring
+### Simulating a lamp failure
 
-![Three lamp current estimates plotted over time in the StreetTwin dashboard.](docs/images/virtual-current-chart.png)
+Lamp 2 still receives a **25%** brightness command, but its simulated current drops from **1.36 mA to 0 mA**. The other two lamps continue operating normally.
+
+![Lamp 2 shows a simulated fault while lamps 1 and 3 show normal current.](docs/images/lamp-fault.png)
+
+The dashed blue line shows Lamp 2's current falling to zero. The dashboard records the event in **Fault history**. Choose **Restore lamp** in the virtual board controls to clear the fault.
+
+<p align="center">
+  <img src="docs/images/virtual-current-chart.png" width="55%" alt="Lamp duty and virtual current charts, session energy estimates and the fault event for Lamp 2.">
+  <img src="docs/images/virtual-board-controls.png" width="43%" alt="Virtual board controls with Night selected, a simulated failure on Lamp 2 and the Restore lamp button.">
+</p>
 
 ## Run on Windows
 
@@ -34,5 +45,5 @@ The original firmware, wiring, network and 3D scene are unchanged. Each lamp now
 
 - Existing hardware mode: run the original `Start-StreetTwin.cmd` and `Start-NodeRED.cmd` as before. No firmware changes or new dependencies.
 - Offline test: close any live StreetTwin window and double-click `Start-Simulation.cmd` (requires Python 3 with the Windows `py` launcher). Open http://127.0.0.1:8765/ in your browser. This mode uses an explicitly labeled virtual ESP32 and does not connect to MQTT or physical hardware. It uses only Python's standard library. Choose Night, Day, or Motion using the virtual controls. Manual brightness also works on the virtual board.
-- Test a fault: choose Night, expand **Simulate a lamp fault**, select a lamp and click Simulate. The simulated current should fall to zero; the expected current remains positive, a warning appears, and a detection event is recorded. Click Clear to restore normal operation. Try injecting a fault during Day: there should be no active warning until the lamp is commanded on.
+- Test a fault: choose **Night**, select a lamp under **Test lamp failure** and click **Simulate failure**. The simulated current should fall to zero; the expected current remains positive, a warning appears, and a detection event is recorded. Click **Restore lamp** to restore normal operation. Try injecting a fault during Day: there should be no active warning until the lamp is commanded on.
 - The original CSV download now contains clearly labeled simulated current fields; the `data` folder also contains a separate `-faults.csv` file per session. Offline test logs are stored separately in `data/simulation`.
